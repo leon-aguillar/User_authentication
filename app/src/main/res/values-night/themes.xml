@@ -1,12 +1,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.TesteCPF" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.UserAuthentication" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
 
-        <item name="android:windowBackground">@color/Fundo_escuro</item>
+        <item name="android:windowBackground">@color/background_dark</item>
 
-        <item name="colorPrimary">@color/Azul_Claro</item>
+        <item name="colorPrimary">@color/primary_blue</item>
 
         <item name="colorOnPrimary">@color/black</item>
 

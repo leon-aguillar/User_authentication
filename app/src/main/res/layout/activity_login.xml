@@ -2,17 +2,17 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/tela_login"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
 
-    tools:context=".tela_login">
+    tools:context=".ui.login.LoginActivity">
 
 
     <Button
-        android:id="@+id/botao_entrar_login"
+        android:id="@+id/button_login"
         android:layout_width="120dp"
         android:layout_height="55dp"
         android:layout_marginTop="16dp"
@@ -23,11 +23,11 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Campo_senha_login"
+        app:layout_constraintTop_toBottomOf="@+id/edit_password"
         app:layout_constraintVertical_bias="0.651" />
 
     <TextView
-        android:id="@+id/Login"
+        android:id="@+id/text_title"
         android:layout_width="263dp"
         android:layout_height="45dp"
         android:layout_marginStart="16dp"
@@ -36,14 +36,14 @@
         android:gravity="center"
         android:text="Login"
         android:textSize="34sp"
-        app:layout_constraintBottom_toTopOf="@+id/Campo_email_login"
+        app:layout_constraintBottom_toTopOf="@+id/edit_email"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.067" />
 
     <TextView
-        android:id="@+id/informacao"
+        android:id="@+id/text_description"
         android:textSize="18sp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -51,36 +51,36 @@
         android:text="Informe seu email e sua senha"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Login" />
+        app:layout_constraintTop_toBottomOf="@+id/text_title" />
 
 
 
     <TextView
-        android:id="@+id/Texto_email_login"
+        android:id="@+id/label_email"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="center"
         android:text="Email"
         android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@+id/Campo_email_login"
+        app:layout_constraintBottom_toBottomOf="@+id/edit_email"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/Campo_email_login" />
+        app:layout_constraintTop_toTopOf="@+id/edit_email" />
 
     <TextView
-        android:id="@+id/Texto_senha_login"
+        android:id="@+id/label_password"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="center"
         android:text="Senha"
         android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@+id/Campo_senha_login"
+        app:layout_constraintBottom_toBottomOf="@+id/edit_password"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/Campo_senha_login" />
+        app:layout_constraintTop_toTopOf="@+id/edit_password" />
 
     <EditText
-        android:id="@+id/Campo_email_login"
+        android:id="@+id/edit_email"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
@@ -90,13 +90,13 @@
         android:inputType="textEmailAddress"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toEndOf="@+id/Texto_email_login"
-        app:layout_constraintTop_toBottomOf="@+id/informacao"
+        app:layout_constraintStart_toEndOf="@+id/label_email"
+        app:layout_constraintTop_toBottomOf="@+id/text_description"
         android:hint="Digite seu endereço de email"
         />
 
     <EditText
-        android:id="@+id/Campo_senha_login"
+        android:id="@+id/edit_password"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
@@ -106,8 +106,8 @@
         android:inputType="textPassword"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toEndOf="@+id/Texto_senha_login"
-        app:layout_constraintTop_toBottomOf="@+id/Campo_email_login"
+        app:layout_constraintStart_toEndOf="@+id/label_password"
+        app:layout_constraintTop_toBottomOf="@+id/edit_email"
         android:hint="Digite sua senha"
         />
 

@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TesteCPF"
+rootProject.name = "UserAuthentication"
 include(":app")
  

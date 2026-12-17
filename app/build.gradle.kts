@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.testecpf"
+    namespace = "com.leonaguillar.userauth"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.testecpf"
+        applicationId = "com.leonaguillar.userauth"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

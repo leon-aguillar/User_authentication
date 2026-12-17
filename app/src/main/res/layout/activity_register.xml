@@ -2,18 +2,18 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/tela_cadastro"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
 
-    tools:context=".tela_cadastro">
+    tools:context=".ui.register.RegisterActivity">
 
     <!-- wrap_content evita cortar o texto quando a fonte do aparelho é grande -->
     <EditText
-        android:id="@+id/Campo_cpf"
+        android:id="@+id/edit_cpf"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
@@ -21,27 +21,27 @@
         android:layout_marginEnd="10dp"
         android:ems="10"
         android:inputType="number"
-        app:layout_constraintBottom_toTopOf="@+id/Campo_email"
+        app:layout_constraintBottom_toTopOf="@+id/edit_email"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/Texto_cpf"
-        app:layout_constraintTop_toBottomOf="@+id/Cadastro"
+        app:layout_constraintStart_toEndOf="@+id/label_cpf"
+        app:layout_constraintTop_toBottomOf="@+id/text_title"
         android:hint="Digite apenas números"
         />
 
     <TextView
-        android:id="@+id/Texto_cpf"
+        android:id="@+id/label_cpf"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="center"
         android:text="CPF"
         android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@+id/Campo_cpf"
+        app:layout_constraintBottom_toBottomOf="@+id/edit_cpf"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/Campo_cpf" />
+        app:layout_constraintTop_toTopOf="@+id/edit_cpf" />
 
     <TextView
-        android:id="@+id/Cadastro"
+        android:id="@+id/text_title"
         android:layout_width="263dp"
         android:layout_height="45dp"
         android:layout_marginStart="16dp"
@@ -50,41 +50,41 @@
         android:gravity="center"
         android:text="Cadastro"
         android:textSize="34sp"
-        app:layout_constraintBottom_toTopOf="@+id/Campo_cpf"
+        app:layout_constraintBottom_toTopOf="@+id/edit_cpf"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.246" />
 
     <Button
-        android:id="@+id/button"
+        android:id="@+id/button_register"
         android:layout_width="120dp"
         android:layout_height="55dp"
         android:layout_marginTop="16dp"
-        android:onClick="botaoStart"
+        android:onClick="onRegisterClick"
         android:text="Cadastrar"
         android:textSize="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Campo_senha"
+        app:layout_constraintTop_toBottomOf="@+id/edit_password"
         app:layout_constraintVertical_bias="0.475" />
 
     <TextView
-        android:id="@+id/Texto_email"
+        android:id="@+id/label_email"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="center"
         android:text="Email"
         android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@+id/Campo_email"
+        app:layout_constraintBottom_toBottomOf="@+id/edit_email"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/Campo_email" />
+        app:layout_constraintTop_toTopOf="@+id/edit_email" />
 
     <EditText
-        android:id="@+id/Campo_email"
+        android:id="@+id/edit_email"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
@@ -92,16 +92,16 @@
         android:layout_marginEnd="10dp"
         android:ems="10"
         android:inputType="textEmailAddress"
-        app:layout_constraintBottom_toTopOf="@+id/Campo_senha"
+        app:layout_constraintBottom_toTopOf="@+id/edit_password"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/Texto_email"
-        app:layout_constraintTop_toBottomOf="@+id/Campo_cpf"
+        app:layout_constraintStart_toEndOf="@+id/label_email"
+        app:layout_constraintTop_toBottomOf="@+id/edit_cpf"
         app:layout_constraintVertical_bias="0.619"
         android:hint="Digite seu endereço de email"
         />
 
     <EditText
-        android:id="@+id/Campo_senha"
+        android:id="@+id/edit_password"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
@@ -110,25 +110,25 @@
         android:ems="10"
         android:inputType="textPassword"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/Texto_senha"
-        app:layout_constraintTop_toBottomOf="@+id/Campo_email"
+        app:layout_constraintStart_toEndOf="@+id/label_password"
+        app:layout_constraintTop_toBottomOf="@+id/edit_email"
         android:hint="Mínimo 8, letras e números"
         />
 
     <TextView
-        android:id="@+id/Texto_senha"
+        android:id="@+id/label_password"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="center"
         android:text="Senha"
         android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@+id/Campo_senha"
+        app:layout_constraintBottom_toBottomOf="@+id/edit_password"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/Campo_senha" />
+        app:layout_constraintTop_toTopOf="@+id/edit_password" />
 
     <Switch
-        android:id="@+id/switch_tema"
+        android:id="@+id/switch_theme"
         android:layout_width="120dp"
         android:layout_height="30dp"
         android:text="Tema"
@@ -136,11 +136,11 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/button"
+        app:layout_constraintTop_toBottomOf="@+id/button_register"
         app:layout_constraintVertical_bias="0.404" />
 
     <TextView
-        android:id="@+id/informacao"
+        android:id="@+id/text_description"
         android:textSize="18sp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -148,6 +148,6 @@
         android:text="Informe seus dados pessoais"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/Cadastro" />
+        app:layout_constraintTop_toBottomOf="@+id/text_title" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
