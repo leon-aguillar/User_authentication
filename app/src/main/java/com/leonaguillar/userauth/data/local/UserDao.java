@@ -18,7 +18,12 @@ public interface UserDao {
     @Query("SELECT EXISTS(SELECT 1 FROM users WHERE cpf = :cpf)")
     boolean existsByCpf(String cpf);
 
+    // Retorna null se não encontrar o usuário
+    @Query("SELECT * FROM users WHERE id = :id")
+    User findById(int id);
+
+    // Retorna o id do novo usuário
     @Insert
-    void insert(User user);
+    long insert(User user);
 
 }

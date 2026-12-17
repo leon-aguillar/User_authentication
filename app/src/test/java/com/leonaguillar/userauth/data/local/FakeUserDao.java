@@ -35,11 +35,26 @@ public class FakeUserDao implements UserDao {
     }
 
     @Override
-    public void insert(User user) {
+    public User findById(int id) {
+        if (failure != null) {
+            throw failure;
+        }
+        for (User user : users) {
+            if (user.id == id) {
+                return user;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public long insert(User user) {
         if (failure != null) {
             throw failure;
         }
         users.add(user);
+        user.id = users.size();
+        return user.id;
     }
 
 }

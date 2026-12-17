@@ -7,6 +7,8 @@ import androidx.core.content.ContextCompat;
 import com.leonaguillar.userauth.data.local.AppDatabase;
 import com.leonaguillar.userauth.data.local.User;
 import com.leonaguillar.userauth.data.local.UserDao;
+import com.leonaguillar.userauth.data.session.PreferencesSessionStorage;
+import com.leonaguillar.userauth.data.session.SessionStorage;
 import com.leonaguillar.userauth.security.PasswordHasher;
 
 import java.util.Locale;
@@ -21,13 +23,16 @@ public class UserRepository {
 
     private final UserDao userDao;
     private final PasswordHasher passwordHasher;
+    private final SessionStorage sessionStorage;
     private final Executor databaseExecutor;
     private final Executor mainExecutor;
 
     public UserRepository(UserDao userDao, PasswordHasher passwordHasher,
+                          SessionStorage sessionStorage,
                           Executor databaseExecutor, Executor mainExecutor) {
         this.userDao = userDao;
         this.passwordHasher = passwordHasher;
+        this.sessionStorage = sessionStorage;
         this.databaseExecutor = databaseExecutor;
         this.mainExecutor = mainExecutor;
     }
@@ -41,6 +46,7 @@ public class UserRepository {
                     instance = new UserRepository(
                             AppDatabase.getInstance(appContext).userDao(),
                             new PasswordHasher(),
+                            new PreferencesSessionStorage(appContext),
                             Executors.newSingleThreadExecutor(),
                             ContextCompat.getMainExecutor(appContext));
                 }
@@ -62,7 +68,8 @@ public class UserRepository {
                 return RegisterResult.CPF_ALREADY_USED;
             }
 
-            userDao.insert(new User(normalizedEmail, cpf, passwordHasher.hash(password)));
+            long userId = userDao.insert(new User(normalizedEmail, cpf, passwordHasher.hash(password)));
+            sessionStorage.saveUserId((int) userId);
             return RegisterResult.SUCCESS;
         }, callback);
     }
@@ -75,8 +82,23 @@ public class UserRepository {
             if (user == null || !passwordHasher.verify(password, user.passwordHash)) {
                 return null;
             }
+
+            sessionStorage.saveUserId(user.id);
             return user;
         }, callback);
+    }
+
+    public boolean isLoggedIn() {
+        return sessionStorage.getUserId() != SessionStorage.NO_USER;
+    }
+
+    // O resultado é null quando ninguém está conectado
+    public void getLoggedInUser(RepositoryCallback<User> callback) {
+        execute(() -> userDao.findById(sessionStorage.getUserId()), callback);
+    }
+
+    public void logout() {
+        sessionStorage.clear();
     }
 
     // Leon@gmail.com e leon@gmail.com são a mesma conta

@@ -11,6 +11,16 @@
         <item name="android:textSize">18sp</item>
     </style>
 
+    <style name="Widget.UserAuthentication.Label" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Widget.UserAuthentication.Value" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
     <style name="Widget.UserAuthentication.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <!-- O azul do tema é claro demais para o texto do campo em foco -->
         <item name="hintTextColor">?attr/colorOnSurface</item>

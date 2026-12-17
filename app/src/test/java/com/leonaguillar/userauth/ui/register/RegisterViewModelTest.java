@@ -11,6 +11,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import com.leonaguillar.userauth.R;
 import com.leonaguillar.userauth.data.local.FakeUserDao;
 import com.leonaguillar.userauth.data.repository.UserRepository;
+import com.leonaguillar.userauth.data.session.FakeSessionStorage;
 import com.leonaguillar.userauth.security.PasswordHasher;
 
 import org.junit.Before;
@@ -33,7 +34,7 @@ public class RegisterViewModelTest {
     public void setUp() {
         userDao = new FakeUserDao();
         viewModel = new RegisterViewModel(new UserRepository(
-                userDao, new PasswordHasher(4), Runnable::run, Runnable::run));
+                userDao, new PasswordHasher(4), new FakeSessionStorage(), Runnable::run, Runnable::run));
     }
 
     @Test

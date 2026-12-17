@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.leonaguillar.userauth.data.repository.UserRepository;
 import com.leonaguillar.userauth.databinding.ActivityLoginBinding;
 import com.leonaguillar.userauth.ui.common.AuthActivity;
-import com.leonaguillar.userauth.ui.common.AuthViewModelFactory;
+import com.leonaguillar.userauth.ui.common.UserViewModelFactory;
 import com.leonaguillar.userauth.ui.common.WindowInsetsHelper;
 
 public class LoginActivity extends AuthActivity {
@@ -24,7 +24,7 @@ public class LoginActivity extends AuthActivity {
         WindowInsetsHelper.applyTo(binding.getRoot());
 
         LoginViewModel viewModel = new ViewModelProvider(this,
-                new AuthViewModelFactory(UserRepository.getInstance(this))).get(LoginViewModel.class);
+                new UserViewModelFactory(UserRepository.getInstance(this))).get(LoginViewModel.class);
 
         observeError(binding.inputEmail, binding.editEmail,
                 viewModel.getEmailError(), () -> viewModel.setEmailError(null));

@@ -1,6 +1,7 @@
 package com.leonaguillar.userauth.data.repository;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -8,6 +9,7 @@ import static org.junit.Assert.assertTrue;
 
 import com.leonaguillar.userauth.data.local.FakeUserDao;
 import com.leonaguillar.userauth.data.local.User;
+import com.leonaguillar.userauth.data.session.FakeSessionStorage;
 import com.leonaguillar.userauth.security.PasswordHasher;
 
 import org.junit.Before;
@@ -27,7 +29,8 @@ public class UserRepositoryTest {
     public void setUp() {
         userDao = new FakeUserDao();
         // Executa tudo na mesma thread para o teste não precisar esperar
-        repository = new UserRepository(userDao, new PasswordHasher(4), Runnable::run, Runnable::run);
+        repository = new UserRepository(userDao, new PasswordHasher(4),
+                new FakeSessionStorage(), Runnable::run, Runnable::run);
     }
 
     @Test
@@ -71,6 +74,37 @@ public class UserRepositoryTest {
     }
 
     @Test
+    public void registerStartsSession() {
+        register(CPF, EMAIL);
+
+        assertTrue(repository.isLoggedIn());
+        assertEquals(EMAIL, getLoggedInUser().email);
+    }
+
+    @Test
+    public void loginStartsSessionOnlyWhenCredentialsMatch() {
+        register(CPF, EMAIL);
+        register(OTHER_CPF, "outro@gmail.com");
+        repository.logout();
+
+        login(EMAIL, "errada123");
+        assertFalse(repository.isLoggedIn());
+
+        login(EMAIL, PASSWORD);
+        assertEquals(EMAIL, getLoggedInUser().email);
+    }
+
+    @Test
+    public void logoutEndsSession() {
+        register(CPF, EMAIL);
+
+        repository.logout();
+
+        assertFalse(repository.isLoggedIn());
+        assertNull(getLoggedInUser());
+    }
+
+    @Test
     public void reportsErrorWhenDatabaseFails() {
         userDao.failure = new IllegalStateException("Banco indisponível");
 
@@ -84,6 +118,13 @@ public class UserRepositoryTest {
         FakeCallback<RegisterResult> callback = new FakeCallback<>();
         repository.register(cpf, email, PASSWORD, callback);
         return callback;
+    }
+
+    private User getLoggedInUser() {
+        FakeCallback<User> callback = new FakeCallback<>();
+        repository.getLoggedInUser(callback);
+        assertTrue(callback.succeeded);
+        return callback.result;
     }
 
     private FakeCallback<User> login(String email, String password) {

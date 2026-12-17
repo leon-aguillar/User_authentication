@@ -14,7 +14,6 @@
     <string name="register_success">Cadastro realizado com sucesso!</string>
     <string name="register_email_already_used">Este email já está cadastrado.</string>
     <string name="register_cpf_already_used">Este CPF já está cadastrado.</string>
-    <string name="dark_theme">Tema escuro</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>
@@ -41,4 +40,6 @@
 
     <!-- Tela principal -->
     <string name="home_title">Boas-vindas!</string>
+    <string name="home_description">Você entrou na sua conta.</string>
+    <string name="home_logout">Sair</string>
 </resources>

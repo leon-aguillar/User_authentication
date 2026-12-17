@@ -5,15 +5,16 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.leonaguillar.userauth.data.repository.UserRepository;
+import com.leonaguillar.userauth.ui.home.HomeViewModel;
 import com.leonaguillar.userauth.ui.login.LoginViewModel;
 import com.leonaguillar.userauth.ui.register.RegisterViewModel;
 
 // Cria os ViewModels que precisam do repositório
-public class AuthViewModelFactory implements ViewModelProvider.Factory {
+public class UserViewModelFactory implements ViewModelProvider.Factory {
 
     private final UserRepository userRepository;
 
-    public AuthViewModelFactory(UserRepository userRepository) {
+    public UserViewModelFactory(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
@@ -26,6 +27,9 @@ public class AuthViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass == RegisterViewModel.class) {
             return modelClass.cast(new RegisterViewModel(userRepository));
+        }
+        if (modelClass == HomeViewModel.class) {
+            return modelClass.cast(new HomeViewModel(userRepository));
         }
 
         throw new IllegalArgumentException("ViewModel desconhecido: " + modelClass.getName());

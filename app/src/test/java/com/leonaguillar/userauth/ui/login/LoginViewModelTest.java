@@ -13,6 +13,7 @@ import com.leonaguillar.userauth.R;
 import com.leonaguillar.userauth.data.local.FakeUserDao;
 import com.leonaguillar.userauth.data.local.User;
 import com.leonaguillar.userauth.data.repository.UserRepository;
+import com.leonaguillar.userauth.data.session.FakeSessionStorage;
 import com.leonaguillar.userauth.security.PasswordHasher;
 
 import org.junit.Before;
@@ -41,7 +42,7 @@ public class LoginViewModelTest {
 
         // As tarefas do banco esperam até runPendingTasks, como se fossem demoradas
         viewModel = new LoginViewModel(new UserRepository(
-                userDao, passwordHasher, pendingTasks::add, Runnable::run));
+                userDao, passwordHasher, new FakeSessionStorage(), pendingTasks::add, Runnable::run));
     }
 
     @Test
