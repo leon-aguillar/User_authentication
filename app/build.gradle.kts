@@ -3,15 +3,15 @@ plugins {
 }
 
 android {
-    namespace = "com.leonaguillar.userauth"
+    namespace = "com.userauth.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.leonaguillar.userauth"
+        applicationId = "com.userauth.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
