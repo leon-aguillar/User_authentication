@@ -5,20 +5,18 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.Switch;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.room.Room;
 
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.leonaguillar.userauth.R;
 import com.leonaguillar.userauth.data.local.AppDatabase;
 import com.leonaguillar.userauth.data.local.User;
+import com.leonaguillar.userauth.ui.common.WindowInsetsHelper;
 import com.leonaguillar.userauth.ui.home.HomeActivity;
 import com.leonaguillar.userauth.validation.CpfValidator;
 import com.leonaguillar.userauth.validation.EmailValidator;
@@ -38,14 +36,9 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
 
-        // Evita que o conteúdo fique atrás das barras do sistema
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        WindowInsetsHelper.applyTo(findViewById(R.id.main));
 
-        Switch switchTheme = findViewById(R.id.switch_theme);
+        MaterialSwitch switchTheme = findViewById(R.id.switch_theme);
 
         // Deixa a chave na posição do tema atual
         int currentNightMode = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
@@ -101,7 +94,7 @@ public class RegisterActivity extends AppCompatActivity {
                     .build();
             database.userDao().insert(user);
 
-            Toast.makeText(this, "Cadastro realizado com sucesso!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
 
             // Limpa as telas anteriores para o botão voltar não reabrir o cadastro
             Intent intent = new Intent(this, HomeActivity.class);
@@ -109,7 +102,7 @@ public class RegisterActivity extends AppCompatActivity {
             startActivity(intent);
 
         } else {
-            Toast.makeText(this, "CPF, email ou senha inválidos. Verifique os dados informados.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.register_invalid_data, Toast.LENGTH_SHORT).show();
         }
 
     }

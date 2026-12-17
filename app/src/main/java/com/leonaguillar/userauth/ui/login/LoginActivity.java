@@ -9,14 +9,12 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.room.Room;
 
 import com.leonaguillar.userauth.R;
 import com.leonaguillar.userauth.data.local.AppDatabase;
 import com.leonaguillar.userauth.data.local.User;
+import com.leonaguillar.userauth.ui.common.WindowInsetsHelper;
 import com.leonaguillar.userauth.ui.home.HomeActivity;
 import com.leonaguillar.userauth.validation.EmailValidator;
 
@@ -33,12 +31,7 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
 
-        // Evita que o conteúdo fique atrás das barras do sistema
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        WindowInsetsHelper.applyTo(findViewById(R.id.main));
 
         Button buttonLogin = findViewById(R.id.button_login);
         buttonLogin.setOnClickListener(v -> {
@@ -68,7 +61,7 @@ public class LoginActivity extends AppCompatActivity {
             User user = database.userDao().findByEmailAndPassword(email, password);
 
             if (user != null) {
-                Toast.makeText(this, "Login realizado com sucesso!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.login_success, Toast.LENGTH_SHORT).show();
 
                 // Limpa as telas anteriores para o botão voltar não reabrir o login
                 Intent intent = new Intent(this, HomeActivity.class);
@@ -76,11 +69,11 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
                 finish();
             } else {
-                Toast.makeText(this, "Email ou senha incorretos.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.login_wrong_credentials, Toast.LENGTH_SHORT).show();
             }
 
         } else {
-            Toast.makeText(this, "Email ou senha inválidos. Verifique os dados informados.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_invalid_data, Toast.LENGTH_SHORT).show();
         }
 
     }

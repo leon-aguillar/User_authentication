@@ -6,11 +6,9 @@ import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.leonaguillar.userauth.R;
+import com.leonaguillar.userauth.ui.common.WindowInsetsHelper;
 import com.leonaguillar.userauth.ui.login.LoginActivity;
 import com.leonaguillar.userauth.ui.register.RegisterActivity;
 
@@ -26,12 +24,7 @@ public class WelcomeActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_welcome);
 
-        // Evita que o conteúdo fique atrás das barras do sistema
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        WindowInsetsHelper.applyTo(findViewById(R.id.main));
 
         buttonRegister = findViewById(R.id.button_register);
         buttonRegister.setOnClickListener(view -> {

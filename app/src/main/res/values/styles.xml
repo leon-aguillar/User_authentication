@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Widget.UserAuthentication.Title" parent="Widget.MaterialComponents.TextView">
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">34sp</item>
+    </style>
+
+    <style name="Widget.UserAuthentication.Description" parent="Widget.MaterialComponents.TextView">
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Widget.UserAuthentication.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <!-- O azul do tema é claro demais para o texto do campo em foco -->
+        <item name="hintTextColor">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- minHeight permite que o botão cresça quando a fonte do aparelho é grande -->
+    <style name="Widget.UserAuthentication.Button" parent="Widget.Material3.Button">
+        <item name="android:minWidth">140dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+</resources>

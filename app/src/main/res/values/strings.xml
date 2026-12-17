@@ -1,3 +1,35 @@
 <resources>
     <string name="app_name">User Authentication</string>
+
+    <!-- Tela inicial -->
+    <string name="welcome_title">Projeto Mobile</string>
+    <string name="welcome_description">Crie sua conta ou entre para continuar.</string>
+    <string name="welcome_register">Cadastro</string>
+    <string name="welcome_login">Login</string>
+
+    <!-- Cadastro -->
+    <string name="register_title">Cadastro</string>
+    <string name="register_description">Informe seus dados pessoais</string>
+    <string name="register_button">Cadastrar</string>
+    <string name="register_success">Cadastro realizado com sucesso!</string>
+    <string name="register_invalid_data">CPF, email ou senha inválidos. Verifique os dados informados.</string>
+    <string name="dark_theme">Tema escuro</string>
+
+    <!-- Login -->
+    <string name="login_title">Login</string>
+    <string name="login_description">Informe seu email e sua senha</string>
+    <string name="login_button">Entrar</string>
+    <string name="login_success">Login realizado com sucesso!</string>
+    <string name="login_invalid_data">Email ou senha inválidos. Verifique os dados informados.</string>
+    <string name="login_wrong_credentials">Email ou senha incorretos.</string>
+
+    <!-- Campos -->
+    <string name="field_cpf">CPF</string>
+    <string name="field_cpf_helper">Digite apenas números</string>
+    <string name="field_email">Email</string>
+    <string name="field_password">Senha</string>
+    <string name="field_password_helper">Mínimo de 8 caracteres, com letras e números</string>
+
+    <!-- Tela principal -->
+    <string name="home_title">Boas-vindas!</string>
 </resources>
