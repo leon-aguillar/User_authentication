@@ -15,7 +15,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.leonaguillar.userauth.R;
-import com.leonaguillar.userauth.data.local.User;
+import com.leonaguillar.userauth.data.repository.RegisterResult;
 import com.leonaguillar.userauth.data.repository.RepositoryCallback;
 import com.leonaguillar.userauth.data.repository.UserRepository;
 import com.leonaguillar.userauth.ui.common.WindowInsetsHelper;
@@ -89,19 +89,23 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
-        User user = new User();
-        user.email = email;
-        user.password = password;
-        user.cpf = cpf;
-
         // Evita dois cadastros com toques seguidos no botão
         view.setEnabled(false);
 
-        userRepository.register(user, new RepositoryCallback<Void>() {
+        userRepository.register(cpf, email, password, new RepositoryCallback<RegisterResult>() {
             @Override
-            public void onSuccess(Void result) {
-                showMessage(R.string.register_success);
-                openHome();
+            public void onSuccess(RegisterResult result) {
+
+                if (result == RegisterResult.SUCCESS) {
+                    showMessage(R.string.register_success);
+                    openHome();
+                    return;
+                }
+
+                view.setEnabled(true);
+                showMessage(result == RegisterResult.EMAIL_ALREADY_USED
+                        ? R.string.register_email_already_used
+                        : R.string.register_cpf_already_used);
             }
 
             @Override

@@ -1,12 +1,14 @@
 package com.leonaguillar.userauth.data.repository;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.leonaguillar.userauth.data.local.User;
 import com.leonaguillar.userauth.data.local.UserDao;
+import com.leonaguillar.userauth.security.PasswordHasher;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -16,6 +18,11 @@ import java.util.List;
 
 public class UserRepositoryTest {
 
+    private static final String EMAIL = "leon@gmail.com";
+    private static final String PASSWORD = "abcd1234";
+    private static final String CPF = "52998224725";
+    private static final String OTHER_CPF = "11144477735";
+
     private FakeUserDao userDao;
     private UserRepository repository;
 
@@ -23,57 +30,70 @@ public class UserRepositoryTest {
     public void setUp() {
         userDao = new FakeUserDao();
         // Executa tudo na mesma thread para o teste não precisar esperar
-        repository = new UserRepository(userDao, Runnable::run, Runnable::run);
+        repository = new UserRepository(userDao, new PasswordHasher(4), Runnable::run, Runnable::run);
     }
 
     @Test
-    public void registerSavesUser() {
-        FakeCallback<Void> callback = new FakeCallback<>();
+    public void registerSavesUserWithHashedPassword() {
+        assertEquals(RegisterResult.SUCCESS, register(CPF, EMAIL).result);
 
-        repository.register(createUser(), callback);
+        assertEquals(1, userDao.users.size());
+        assertNotEquals(PASSWORD, userDao.users.get(0).passwordHash);
+    }
 
-        assertTrue(callback.succeeded);
+    @Test
+    public void registerRejectsRepeatedEmailIgnoringCase() {
+        register(CPF, EMAIL);
+
+        assertEquals(RegisterResult.EMAIL_ALREADY_USED, register(OTHER_CPF, "Leon@Gmail.com").result);
+        assertEquals(1, userDao.users.size());
+    }
+
+    @Test
+    public void registerRejectsRepeatedCpf() {
+        register(CPF, EMAIL);
+
+        assertEquals(RegisterResult.CPF_ALREADY_USED, register(CPF, "outro@gmail.com").result);
         assertEquals(1, userDao.users.size());
     }
 
     @Test
     public void loginReturnsUserWhenCredentialsMatch() {
-        userDao.users.add(createUser());
-        FakeCallback<User> callback = new FakeCallback<>();
+        register(CPF, EMAIL);
 
-        repository.login("leon@gmail.com", "abcd1234", callback);
-
-        assertNotNull(callback.result);
-        assertEquals("leon@gmail.com", callback.result.email);
+        assertNotNull(login(EMAIL, PASSWORD).result);
+        assertNotNull(login("LEON@gmail.com", PASSWORD).result);
     }
 
     @Test
-    public void loginReturnsNullWhenPasswordIsWrong() {
-        userDao.users.add(createUser());
-        FakeCallback<User> callback = new FakeCallback<>();
+    public void loginReturnsNullWhenCredentialsAreWrong() {
+        register(CPF, EMAIL);
 
-        repository.login("leon@gmail.com", "errada123", callback);
-
-        assertTrue(callback.succeeded);
-        assertNull(callback.result);
+        assertNull(login(EMAIL, "errada123").result);
+        assertNull(login("outro@gmail.com", PASSWORD).result);
     }
 
     @Test
     public void reportsErrorWhenDatabaseFails() {
         userDao.failure = new IllegalStateException("Banco indisponível");
-        FakeCallback<Void> callback = new FakeCallback<>();
 
-        repository.register(createUser(), callback);
+        FakeCallback<RegisterResult> callback = register(CPF, EMAIL);
 
+        assertNull(callback.result);
         assertEquals(userDao.failure, callback.error);
     }
 
-    private static User createUser() {
-        User user = new User();
-        user.email = "leon@gmail.com";
-        user.password = "abcd1234";
-        user.cpf = "52998224725";
-        return user;
+    private FakeCallback<RegisterResult> register(String cpf, String email) {
+        FakeCallback<RegisterResult> callback = new FakeCallback<>();
+        repository.register(cpf, email, PASSWORD, callback);
+        return callback;
+    }
+
+    private FakeCallback<User> login(String email, String password) {
+        FakeCallback<User> callback = new FakeCallback<>();
+        repository.login(email, password, callback);
+        assertTrue(callback.succeeded);
+        return callback;
     }
 
     private static class FakeUserDao implements UserDao {
@@ -82,13 +102,28 @@ public class UserRepositoryTest {
         RuntimeException failure;
 
         @Override
-        public User findByEmailAndPassword(String email, String password) {
+        public User findByEmail(String email) {
             for (User user : users) {
-                if (user.email.equals(email) && user.password.equals(password)) {
+                if (user.email.equals(email)) {
                     return user;
                 }
             }
             return null;
+        }
+
+        @Override
+        public boolean existsByEmail(String email) {
+            return findByEmail(email) != null;
+        }
+
+        @Override
+        public boolean existsByCpf(String cpf) {
+            for (User user : users) {
+                if (user.cpf.equals(cpf)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         @Override

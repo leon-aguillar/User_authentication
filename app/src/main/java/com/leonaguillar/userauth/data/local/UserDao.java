@@ -9,8 +9,14 @@ import androidx.room.Query;
 public interface UserDao {
 
     // Retorna null se não encontrar o usuário
-    @Query("SELECT * FROM users WHERE email = :email AND password = :password")
-    User findByEmailAndPassword(String email, String password);
+    @Query("SELECT * FROM users WHERE email = :email")
+    User findByEmail(String email);
+
+    @Query("SELECT EXISTS(SELECT 1 FROM users WHERE email = :email)")
+    boolean existsByEmail(String email);
+
+    @Query("SELECT EXISTS(SELECT 1 FROM users WHERE cpf = :cpf)")
+    boolean existsByCpf(String cpf);
 
     @Insert
     void insert(User user);

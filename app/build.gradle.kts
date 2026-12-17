@@ -23,6 +23,11 @@ android {
         }
     }
 
+    sourceSets {
+        // O teste de migração lê a estrutura das versões antigas do banco
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -55,7 +60,7 @@ dependencies {
 
     // Testes
     testImplementation(libs.junit)
-    testImplementation(libs.room.testing)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.room.testing)
 }
