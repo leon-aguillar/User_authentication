@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fundo do tema escuro -->
     <color name="Fundo_escuro">#121212</color>
-    <!-- Fundo do tema claro -->
     <color name="offwhite">#FAF9F6</color>
-    <!-- Cor principal, usada nos botões dos dois temas -->
     <color name="Azul_Claro">#8AB4F8</color>
-    <!-- Texto sobre a cor principal -->
     <color name="black">#FF000000</color>
 </resources>

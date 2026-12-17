@@ -42,10 +42,9 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
 
 
-    // Room: banco de dados local
+    // Room
     val room_version = "2.8.4"
     implementation("androidx.room:room-runtime:$room_version")
-    // Gera o código do Room durante a compilação, a partir das anotações das classes
     annotationProcessor("androidx.room:room-compiler:$room_version")
     testImplementation("androidx.room:room-testing:$room_version")
 }

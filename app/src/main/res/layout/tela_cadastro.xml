@@ -11,8 +11,7 @@
 
     tools:context=".tela_cadastro">
 
-    <!-- Os campos usam altura wrap_content para acompanhar o tamanho de fonte configurado no
-         aparelho. Com altura fixa, o texto fica cortado quando o usuário aumenta a fonte. -->
+    <!-- wrap_content evita cortar o texto quando a fonte do aparelho é grande -->
     <EditText
         android:id="@+id/Campo_cpf"
         android:layout_width="0dp"
@@ -109,11 +108,11 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="10dp"
         android:ems="10"
-        android:inputType="numberPassword"
+        android:inputType="textPassword"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/Texto_senha"
         app:layout_constraintTop_toBottomOf="@+id/Campo_email"
-        android:hint="Senha numérica de 6 dígitos"
+        android:hint="Mínimo 8, letras e números"
         />
 
     <TextView

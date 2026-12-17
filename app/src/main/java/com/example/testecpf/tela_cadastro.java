@@ -19,15 +19,8 @@ import validadores.validaCpf;
 import validadores.validaEmail;
 import validadores.validaSenha;
 
-/**
- * Tela de cadastro. Valida CPF, email e senha e salva o novo usuário no banco de dados local.
- *
- * <p>As regras de validação ficam no pacote {@code validadores}, separadas da tela, para que
- * também possam ser usadas no login.</p>
- */
 public class tela_cadastro extends AppCompatActivity {
 
-    // Valores digitados pelo usuário, lidos ao tocar no botão de cadastrar
     String email_Cadastro;
     String senha_Cadastro;
     String cpf_Cadastrado;
@@ -40,7 +33,7 @@ public class tela_cadastro extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.tela_cadastro);
 
-        // Ajusta o espaçamento para o conteúdo não ficar atrás das barras do sistema
+        // Evita que o conteúdo fique atrás das barras do sistema
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.tela_cadastro), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -49,7 +42,7 @@ public class tela_cadastro extends AppCompatActivity {
 
         Switch meuSwitch = findViewById(R.id.switch_tema);
 
-        // Consulta o tema em uso para que a chave apareça na posição correta ao abrir a tela
+        // Deixa a chave na posição do tema atual
         int modoAtual = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
 
         if (modoAtual == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
@@ -65,11 +58,6 @@ public class tela_cadastro extends AppCompatActivity {
 
     }
 
-    /**
-     * Alterna entre o tema claro e o tema escuro em todo o aplicativo.
-     *
-     * @param ativado {@code true} para usar o tema escuro
-     */
     public void mudarOModoDoTema(boolean ativado){
 
         if (ativado) {
@@ -81,35 +69,28 @@ public class tela_cadastro extends AppCompatActivity {
 
     }
 
-    /**
-     * Valida os dados digitados e realiza o cadastro.
-     *
-     * <p>É chamado pelo botão "Cadastrar", por meio do atributo {@code android:onClick} do layout
-     * {@code tela_cadastro.xml}. Se este método for renomeado, o layout também deve ser alterado.</p>
-     */
+    // Chamado pelo onClick do botão em tela_cadastro.xml
     public void botaoStart(View view) {
 
-        // Obtém a referência de cada campo da tela e lê o valor digitado
         EditText campoCpf = findViewById(R.id.Campo_cpf);
         cpf_Cadastrado = campoCpf.getText().toString();
 
         EditText texto_email = findViewById(R.id.Campo_email);
-        email_Cadastro = texto_email.getText().toString();
+        email_Cadastro = texto_email.getText().toString().trim();
 
         EditText texto_senha = findViewById(R.id.Campo_senha);
         senha_Cadastro = texto_senha.getText().toString();
 
-        // O cadastro só é realizado se os três dados forem válidos
-        if (validaCpf.ValidadorCpf(cpf_Cadastrado) == true && validaEmail.ValidadorEmail(email_Cadastro) == true && validaSenha.ValidadorSenha(senha_Cadastro) == true){
+        if (validaCpf.ValidadorCpf(cpf_Cadastrado)
+                && validaEmail.ValidadorEmail(email_Cadastro)
+                && validaSenha.ValidadorSenha(senha_Cadastro)){
 
-            // Reúne os dados no objeto que será salvo como uma linha da tabela
             Pessoa pessoaCadastro = new Pessoa();
             pessoaCadastro.email = email_Cadastro;
             pessoaCadastro.senha = senha_Cadastro;
             pessoaCadastro.cpf = cpf_Cadastrado;
 
-            // Abre o banco local, que é criado automaticamente no primeiro uso.
-            // TODO: executar a inserção fora da thread principal e remover allowMainThreadQueries
+            // TODO: tirar o acesso ao banco da thread principal
             dataBaseRoom banco = Room.databaseBuilder(getApplicationContext(),
             dataBaseRoom.class, "bancoLocal")
             .allowMainThreadQueries()
@@ -118,8 +99,7 @@ public class tela_cadastro extends AppCompatActivity {
 
             Toast.makeText(this, "Cadastro realizado com sucesso!", Toast.LENGTH_SHORT).show();
 
-            // CLEAR_TASK remove as telas anteriores da pilha, para que o botão voltar
-            // não retorne ao formulário depois que o cadastro foi concluído
+            // Limpa as telas anteriores para o botão voltar não reabrir o cadastro
             Intent mudarDeTelaCadastro = new Intent(this, tela_Home_Page.class);
             mudarDeTelaCadastro.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(mudarDeTelaCadastro);
