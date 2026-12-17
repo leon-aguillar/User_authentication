@@ -2,20 +2,22 @@ package com.leonaguillar.userauth.ui.register;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
-import androidx.room.Room;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.leonaguillar.userauth.R;
-import com.leonaguillar.userauth.data.local.AppDatabase;
 import com.leonaguillar.userauth.data.local.User;
+import com.leonaguillar.userauth.data.repository.RepositoryCallback;
+import com.leonaguillar.userauth.data.repository.UserRepository;
 import com.leonaguillar.userauth.ui.common.WindowInsetsHelper;
 import com.leonaguillar.userauth.ui.home.HomeActivity;
 import com.leonaguillar.userauth.validation.CpfValidator;
@@ -24,9 +26,9 @@ import com.leonaguillar.userauth.validation.PasswordValidator;
 
 public class RegisterActivity extends AppCompatActivity {
 
-    String email;
-    String password;
-    String cpf;
+    private static final String TAG = "RegisterActivity";
+
+    private UserRepository userRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +37,8 @@ public class RegisterActivity extends AppCompatActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
+
+        userRepository = UserRepository.getInstance(this);
 
         WindowInsetsHelper.applyTo(findViewById(R.id.main));
 
@@ -70,41 +74,57 @@ public class RegisterActivity extends AppCompatActivity {
     public void onRegisterClick(View view) {
 
         EditText editCpf = findViewById(R.id.edit_cpf);
-        cpf = editCpf.getText().toString();
+        String cpf = editCpf.getText().toString();
 
         EditText editEmail = findViewById(R.id.edit_email);
-        email = editEmail.getText().toString().trim();
+        String email = editEmail.getText().toString().trim();
 
         EditText editPassword = findViewById(R.id.edit_password);
-        password = editPassword.getText().toString();
+        String password = editPassword.getText().toString();
 
-        if (CpfValidator.isValid(cpf)
-                && EmailValidator.isValid(email)
-                && PasswordValidator.isValid(password)) {
-
-            User user = new User();
-            user.email = email;
-            user.password = password;
-            user.cpf = cpf;
-
-            // TODO: tirar o acesso ao banco da thread principal
-            AppDatabase database = Room.databaseBuilder(getApplicationContext(),
-                            AppDatabase.class, "user_auth.db")
-                    .allowMainThreadQueries()
-                    .build();
-            database.userDao().insert(user);
-
-            Toast.makeText(this, R.string.register_success, Toast.LENGTH_SHORT).show();
-
-            // Limpa as telas anteriores para o botão voltar não reabrir o cadastro
-            Intent intent = new Intent(this, HomeActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-
-        } else {
-            Toast.makeText(this, R.string.register_invalid_data, Toast.LENGTH_SHORT).show();
+        if (!CpfValidator.isValid(cpf)
+                || !EmailValidator.isValid(email)
+                || !PasswordValidator.isValid(password)) {
+            showMessage(R.string.register_invalid_data);
+            return;
         }
 
+        User user = new User();
+        user.email = email;
+        user.password = password;
+        user.cpf = cpf;
+
+        // Evita dois cadastros com toques seguidos no botão
+        view.setEnabled(false);
+
+        userRepository.register(user, new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                showMessage(R.string.register_success);
+                openHome();
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                Log.e(TAG, "Erro ao cadastrar o usuário", exception);
+                view.setEnabled(true);
+                showMessage(R.string.error_unexpected);
+            }
+        });
+
+    }
+
+    private void openHome() {
+
+        // Limpa as telas anteriores para o botão voltar não reabrir o cadastro
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+
+    }
+
+    private void showMessage(@StringRes int message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
     // TODO: salvar um email e uma senha padrão

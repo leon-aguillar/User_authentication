@@ -30,6 +30,9 @@
     <string name="field_password">Senha</string>
     <string name="field_password_helper">Mínimo de 8 caracteres, com letras e números</string>
 
+    <!-- Erros -->
+    <string name="error_unexpected">Não foi possível concluir. Tente novamente.</string>
+
     <!-- Tela principal -->
     <string name="home_title">Boas-vindas!</string>
 </resources>
