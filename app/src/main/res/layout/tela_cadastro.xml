@@ -11,7 +11,8 @@
 
     tools:context=".tela_cadastro">
 
-
+    <!-- Os campos usam altura wrap_content para acompanhar o tamanho de fonte configurado no
+         aparelho. Com altura fixa, o texto fica cortado quando o usuário aumenta a fonte. -->
     <EditText
         android:id="@+id/Campo_cpf"
         android:layout_width="0dp"
@@ -25,7 +26,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/Texto_cpf"
         app:layout_constraintTop_toBottomOf="@+id/Cadastro"
-        android:hint="digite apenas numeros"
+        android:hint="Digite apenas números"
         />
 
     <TextView
@@ -34,7 +35,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:gravity="center"
-        android:text=" Cpf "
+        android:text="CPF"
         android:textSize="18sp"
         app:layout_constraintBottom_toBottomOf="@+id/Campo_cpf"
         app:layout_constraintStart_toStartOf="parent"
@@ -97,7 +98,7 @@
         app:layout_constraintStart_toEndOf="@+id/Texto_email"
         app:layout_constraintTop_toBottomOf="@+id/Campo_cpf"
         app:layout_constraintVertical_bias="0.619"
-        android:hint="digite seu endereço de email"
+        android:hint="Digite seu endereço de email"
         />
 
     <EditText
@@ -112,7 +113,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/Texto_senha"
         app:layout_constraintTop_toBottomOf="@+id/Campo_email"
-        android:hint="senha numerica de 6 digitos"
+        android:hint="Senha numérica de 6 dígitos"
         />
 
     <TextView
@@ -145,16 +146,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="62dp"
-        android:text="Digite seus dados pessoais"
+        android:text="Informe seus dados pessoais"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/Cadastro" />
 
-
-
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-
-
-

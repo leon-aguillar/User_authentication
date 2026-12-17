@@ -19,14 +19,18 @@ import validadores.validaCpf;
 import validadores.validaEmail;
 import validadores.validaSenha;
 
+/**
+ * Tela de cadastro. Valida CPF, email e senha e salva o novo usuário no banco de dados local.
+ *
+ * <p>As regras de validação ficam no pacote {@code validadores}, separadas da tela, para que
+ * também possam ser usadas no login.</p>
+ */
 public class tela_cadastro extends AppCompatActivity {
 
-    //variaveis globais
+    // Valores digitados pelo usuário, lidos ao tocar no botão de cadastrar
     String email_Cadastro;
     String senha_Cadastro;
     String cpf_Cadastrado;
-
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +40,7 @@ public class tela_cadastro extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.tela_cadastro);
 
+        // Ajusta o espaçamento para o conteúdo não ficar atrás das barras do sistema
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.tela_cadastro), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -44,21 +49,28 @@ public class tela_cadastro extends AppCompatActivity {
 
         Switch meuSwitch = findViewById(R.id.switch_tema);
 
-        int modoAtual = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK; // Talvez tirar isso (switch de tema)
+        // Consulta o tema em uso para que a chave apareça na posição correta ao abrir a tela
+        int modoAtual = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
 
         if (modoAtual == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-            meuSwitch.setChecked(true);// talvez tirar isso (é do switch do tema )
+            meuSwitch.setChecked(true);
         }
 
         meuSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener(){
-        @Override
-        public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-            mudarOModoDoTema(isChecked);
-        }
-    });
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                mudarOModoDoTema(isChecked);
+            }
+        });
 
     }
-    public void mudarOModoDoTema(boolean ativado){ // função do botão switch
+
+    /**
+     * Alterna entre o tema claro e o tema escuro em todo o aplicativo.
+     *
+     * @param ativado {@code true} para usar o tema escuro
+     */
+    public void mudarOModoDoTema(boolean ativado){
 
         if (ativado) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
@@ -69,83 +81,55 @@ public class tela_cadastro extends AppCompatActivity {
 
     }
 
+    /**
+     * Valida os dados digitados e realiza o cadastro.
+     *
+     * <p>É chamado pelo botão "Cadastrar", por meio do atributo {@code android:onClick} do layout
+     * {@code tela_cadastro.xml}. Se este método for renomeado, o layout também deve ser alterado.</p>
+     */
     public void botaoStart(View view) {
 
-
-        EditText campoCpf = findViewById(R.id.Campo_cpf);   // cria uma variavel que é conectada a caixa de texto e recebe o valor digitado nela
+        // Obtém a referência de cada campo da tela e lê o valor digitado
+        EditText campoCpf = findViewById(R.id.Campo_cpf);
         cpf_Cadastrado = campoCpf.getText().toString();
 
-
-        EditText texto_email = findViewById(R.id.Campo_email); // cria uma variavel que é conectada a caixa de texto e recebe o valor digitado nela
+        EditText texto_email = findViewById(R.id.Campo_email);
         email_Cadastro = texto_email.getText().toString();
 
-        EditText texto_senha = findViewById(R.id.Campo_senha); //cia uma variavel que é conectada a caixa de texto e recebe o valor digitado nela
+        EditText texto_senha = findViewById(R.id.Campo_senha);
         senha_Cadastro = texto_senha.getText().toString();
 
-
+        // O cadastro só é realizado se os três dados forem válidos
         if (validaCpf.ValidadorCpf(cpf_Cadastrado) == true && validaEmail.ValidadorEmail(email_Cadastro) == true && validaSenha.ValidadorSenha(senha_Cadastro) == true){
 
+            // Reúne os dados no objeto que será salvo como uma linha da tabela
             Pessoa pessoaCadastro = new Pessoa();
             pessoaCadastro.email = email_Cadastro;
             pessoaCadastro.senha = senha_Cadastro;
             pessoaCadastro.cpf = cpf_Cadastrado;
 
+            // Abre o banco local, que é criado automaticamente no primeiro uso.
+            // TODO: executar a inserção fora da thread principal e remover allowMainThreadQueries
             dataBaseRoom banco = Room.databaseBuilder(getApplicationContext(),
             dataBaseRoom.class, "bancoLocal")
             .allowMainThreadQueries()
             .build();
             banco.PegarPessoaDao().inserirPessoa(pessoaCadastro);
 
-            Toast.makeText(this, "Deu bom!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Cadastro realizado com sucesso!", Toast.LENGTH_SHORT).show();
 
-            Intent mudarDeTelaCadastro = new Intent(this, tela_Home_Page.class); // delaração de intent para chamar a outra tela
+            // CLEAR_TASK remove as telas anteriores da pilha, para que o botão voltar
+            // não retorne ao formulário depois que o cadastro foi concluído
+            Intent mudarDeTelaCadastro = new Intent(this, tela_Home_Page.class);
             mudarDeTelaCadastro.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(mudarDeTelaCadastro); // start da activity
+            startActivity(mudarDeTelaCadastro);
 
         }
         else{
-            Toast.makeText(tela_cadastro.this, "Não Deu bom!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(tela_cadastro.this, "CPF, email ou senha inválidos. Verifique os dados informados.", Toast.LENGTH_SHORT).show();
         }
 
-
-
-
     }
+
+    // TODO: salvar um email e uma senha padrão
 }
-
-//  mudança feita 14/02 -> add uma condicional na caixa de texto estado para quando cpf = invalido não mostrar o estado
-//  motivo da mudança   -> mesmo quando o cpf = invalido, mostrava algum estado pq a posição 8 do vetor é prenchida
-
-
-//  mudança feita 19/04 -> add uma um laço que percorre o vetor de cpf, se ele achar algum numero diferente ele faz a função
-//  motivo da mudança   -> mesmo quando o cpf = 11111111111, ou seja numeros iguais, marcava como valido
-
-//  mudança feita 20/04 -> retirei toda a parte do codigo sobre o estado(UF) e validação agora é por pop up
-//  motivo da mudança   -> como agora é uma tela de cadastro, não faz sentido mostrar validação e estado
-
-//  mudança feita 19/05 -> mudança de xml da tela cadastrto para se adequar a tiferentes fontes padres configuradas no android
-//  motivo da mudança   -> ao testar em outro celular a letra ficou maior que sua propria caixa, o que resultou em caixas ilegiveis
-
-//  mudança feita 19/05 -> renomeação de files java e xml
-//  motivo da mudança   -> melhor organização e indentificação de conteudo
-
-//  mudança feita 20/04 -> add dependencias no build.grandle.kts(module:app)
-//  motivo da mudança   -> funcionar a room
-
-//  mudança feita 22/04 -> exclusao da activity tela cadastro
-//  motivo da mudança   -> validação mais eficiente com menor numero de variaveis usadas
-// eu teria que usar 4 variaveis diferentes por ser duas informações em cada tela
-
-// mudança feita 23/04 -> refatorei a estruturo do maior bloco de codigo do projeto (a validação do cpf)
-// apliquei modularização para separar os validadores e controle de erro da activity
-// com isso elas foram para um pacote separado e posso usar em duas activity (login e cadastro)
-// podendo deixar na activity apenas o necessario
-
-
-// conferencia se salvou dia 24 01:48 da manha
-
-
-// ver se ctrl s salva p ir para o vscode
-
-//novament
-

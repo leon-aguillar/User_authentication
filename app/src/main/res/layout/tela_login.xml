@@ -17,7 +17,6 @@
         android:layout_height="55dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="44dp"
-        android:onClick="Entrar"
         android:text="Entrar"
         android:textSize="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -49,7 +48,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="62dp"
-        android:text="Digite seus dados pessoais"
+        android:text="Informe seu email e sua senha"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/Login" />
@@ -93,7 +92,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/Texto_email_login"
         app:layout_constraintTop_toBottomOf="@+id/informacao"
-        android:hint="digite seu endereço de email"
+        android:hint="Digite seu endereço de email"
         />
 
     <EditText
@@ -109,7 +108,7 @@
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/Texto_senha_login"
         app:layout_constraintTop_toBottomOf="@+id/Campo_email_login"
-        android:hint="senha numerica de 6 digitos"
+        android:hint="Senha numérica de 6 dígitos"
         />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
