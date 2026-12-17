@@ -12,11 +12,10 @@ Feito em **Java**, com arquitetura **MVVM**, banco local **Room** e testes autom
 ![Material Design 3](https://img.shields.io/badge/Material%20Design-3-757575?logo=materialdesign&logoColor=white)
 ![Room](https://img.shields.io/badge/Room-SQLite-003B57?logo=sqlite&logoColor=white)
 ![BCrypt](https://img.shields.io/badge/Senhas-BCrypt-8AB4F8)
-[![Testes](https://github.com/leon-aguillar/User_authentication/actions/workflows/android.yml/badge.svg)](https://github.com/leon-aguillar/User_authentication/actions/workflows/android.yml)
 
 </div>
 
-Este projeto começou como um validador de CPF em uma única tela e cresceu até virar um fluxo completo de autenticação. A ideia foi resolver bem um problema que parece simples: **receber os dados de uma pessoa, conferir se fazem sentido e guardá-los com segurança**. Este README mostra como o aplicativo funciona por dentro, com atenção especial ao [cálculo do CPF](#como-funciona-a-validação-do-cpf) e ao [hash das senhas](#como-funciona-o-hash-da-senha).
+Este projeto começou como um validador de CPF em uma única tela e cresceu até virar um fluxo completo de autenticação. A ideia foi resolver bem um problema que parece simples: **receber os dados de uma pessoa, conferir se fazem sentido e guardá-los com segurança**. Este README mostra como o aplicativo funciona por dentro, com atenção especial ao [banco de dados](#uml-do-banco-de-dados), ao [hash das senhas](#como-funciona-o-hash-da-senha) e ao [cálculo do CPF](#como-funciona-a-validação-do-cpf).
 
 ---
 
@@ -61,7 +60,7 @@ Não é preciso usar dados reais: tudo fica **apenas no seu aparelho**, e o apli
 | **Configurações** | Tema claro ou escuro, com a escolha salva. |
 | **Segurança** | Hash BCrypt com salt, consultas com parâmetros e dados fora do backup do Google. |
 | **Arquitetura** | MVVM com repositório. As telas não conhecem o banco, e o banco nunca trava a tela. |
-| **Qualidade** | 48 testes unitários e 1 teste de migração do banco, executados no GitHub Actions. |
+| **Qualidade** | 48 testes unitários e 1 teste de migração do banco. |
 
 ### Navegação entre as telas
 
@@ -86,100 +85,120 @@ flowchart LR
 
 ---
 
-## Como funciona a validação do CPF
+## Arquitetura
 
-Um CPF não é um número qualquer. Ele tem 11 números, mas só os **9 primeiros** identificam a pessoa. Os **2 últimos são dígitos verificadores**: o resultado de uma conta feita com os anteriores. Quem refaz a conta descobre se o número foi digitado errado, sem internet e sem consultar nenhum serviço.
+### Estrutura de pastas
 
-```mermaid
-flowchart LR
-    N["<b>529 982 247</b><br/>9 números de base"] --> D1["<b>2</b><br/>1º dígito verificador"]
-    N --> D2["<b>5</b><br/>2º dígito verificador"]
-    D1 -- "também entra na conta" --> D2
-
-    classDef base fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef digito fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    class N base
-    class D1,D2 digito
+```text
+.
+├── app/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   ├── data/         # banco, repositório, sessão e preferências
+│   │   │   │   ├── security/     # hash de senha (BCrypt)
+│   │   │   │   ├── validation/   # regras de CPF, email e senha
+│   │   │   │   └── ui/           # telas e ViewModels
+│   │   │   └── res/              # layouts, textos, cores, temas e ícones
+│   │   ├── test/                 # 48 testes unitários
+│   │   └── androidTest/          # teste de migração do banco
+│   ├── schemas/                  # estrutura de cada versão do banco
+│   └── build.gradle.kts          # configuração e dependências do aplicativo
+├── docs/                         # imagens da documentação
+├── gradle/                       # versões das bibliotecas e do Gradle
+└── README.md
 ```
 
-### O algoritmo
+### UML do banco de dados
+
+O banco é um SQLite local, criado e acessado pelo **Room**. A sessão fica nas preferências do aplicativo e aponta para o usuário conectado.
 
 ```mermaid
-flowchart TD
-    I(["CPF digitado"]) --> T{"São exatamente<br/>11 números?"}
-    T -- "Não" --> X["CPF inválido"]
-    T -- "Sim" --> G{"Todos os números<br/>são iguais?"}
-    G -- "Sim" --> X
-    G -- "Não" --> P1["Calcula o 1º dígito<br/>9 números, pesos 10 a 2"]
-    P1 --> P2["Calcula o 2º dígito<br/>10 números, pesos 11 a 2"]
-    P2 --> C{"Os dois dígitos<br/>conferem?"}
-    C -- "Não" --> X
-    C -- "Sim" --> V["CPF válido"]
+%%{init: {'themeVariables': {'primaryColor': '#8AB4F8', 'mainBkg': '#8AB4F8', 'primaryBorderColor': '#121212', 'nodeBorder': '#121212', 'classText': '#121212', 'primaryTextColor': '#121212'}}}%%
+classDiagram
+    direction LR
 
-    classDef passo fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef decisao fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    classDef ok fill:#A8DAB5,stroke:#121212,color:#121212
-    classDef erro fill:#F6AEA9,stroke:#121212,color:#121212
-    class P1,P2 passo
-    class I,T,G,C decisao
-    class V ok
-    class X erro
+    class users {
+        <<tabela>>
+        INTEGER id  PK
+        TEXT email  UNIQUE
+        TEXT cpf  UNIQUE
+        TEXT password_hash
+    }
+    class session {
+        <<preferências>>
+        int user_id  FK
+    }
+    users "1" <-- "0..1" session : usuário conectado
 ```
 
-Cada dígito sai da mesma receita:
+| Coluna | Tipo | Regra | Conteúdo |
+|---|---|---|---|
+| `id` | INTEGER | Chave primária, gerada automaticamente | Número da conta |
+| `email` | TEXT | Obrigatório e único | Sempre em letras minúsculas |
+| `cpf` | TEXT | Obrigatório e único | Somente os 11 números |
+| `password_hash` | TEXT | Obrigatório | Hash BCrypt de 60 caracteres, nunca a senha |
 
-1. Multiplique cada número pelo seu peso e some tudo.
-2. Divida a soma por 11 e guarde o **resto**.
-3. O dígito é **11 menos o resto**. Se der 10 ou 11, o dígito é **0**.
+Os índices únicos são a garantia final contra repetição: mesmo que uma regra falhe no código, o banco recusa. Contas criadas na primeira versão, que guardava a senha em texto puro, são convertidas para hash automaticamente na atualização.
 
-### Exemplo completo: 529.982.247-25
+### Diagrama de classes
 
-**Primeiro dígito**, com pesos de 10 a 2:
+O projeto segue o padrão **MVVM**: a tela mostra, o ViewModel decide e o repositório cuida dos dados. Assim a regra pode ser testada **sem celular**, e girar a tela **não perde** o que estava em andamento.
 
-| Número | 5 | 2 | 9 | 9 | 8 | 2 | 2 | 4 | 7 | Soma |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **Peso** | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | |
-| **Resultado** | 50 | 18 | 72 | 63 | 48 | 10 | 8 | 12 | 14 | **295** |
+```mermaid
+%%{init: {'themeVariables': {'primaryColor': '#8AB4F8', 'mainBkg': '#8AB4F8', 'primaryBorderColor': '#121212', 'nodeBorder': '#121212', 'classText': '#121212', 'primaryTextColor': '#121212'}}}%%
+classDiagram
+    direction LR
 
-`295 ÷ 11` deixa resto `9`, e `11 − 9 =` **2** ✅
-
-**Segundo dígito**, com pesos de 11 a 2 e já incluindo o 2 que acabou de ser calculado:
-
-| Número | 5 | 2 | 9 | 9 | 8 | 2 | 2 | 4 | 7 | 2 | Soma |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **Peso** | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | |
-| **Resultado** | 55 | 20 | 81 | 72 | 56 | 12 | 10 | 16 | 21 | 4 | **347** |
-
-`347 ÷ 11` deixa resto `6`, e `11 − 6 =` **5** ✅
-
-Os dígitos calculados são `2` e `5`, iguais aos do CPF informado. O número é válido.
-
-### No código
-
-Como a receita é a mesma nos dois casos, um único método resolve. Só muda a quantidade de números usada:
-
-```java
-private static int calculateDigit(String cpf, int length) {
-
-    int sum = 0;
-
-    for (int i = 0; i < length; i++) {
-        int number = Character.getNumericValue(cpf.charAt(i));
-        sum += number * (length + 1 - i);
+    class ViewModel {
+        <<decisões>>
+        +register()
+        +login()
+        +logout()
+    }
+    class Validator {
+        <<regras>>
+        +isValid(value)$ boolean
+    }
+    class UserRepository {
+        +register()
+        +login()
+        +getLoggedInUser()
+        +logout()
+    }
+    class PasswordHasher {
+        +hash() String
+        +verify() boolean
+    }
+    class UserDao {
+        <<interface>>
+        +findByEmail(email) User
+        +existsByCpf(cpf) boolean
+        +insert(user) long
+    }
+    class SessionStorage {
+        <<interface>>
+        +getUserId() int
+        +saveUserId(userId)
+        +clear()
+    }
+    class User {
+        <<tabela users>>
+        +int id
+        +String email
+        +String cpf
+        +String passwordHash
     }
 
-    int digit = 11 - (sum % 11);
-
-    // Resultado 10 ou 11 vira 0
-    return digit > 9 ? 0 : digit;
-}
+    ViewModel --> Validator
+    ViewModel --> UserRepository
+    UserRepository --> PasswordHasher
+    UserRepository --> UserDao
+    UserRepository --> SessionStorage
+    UserDao ..> User
 ```
 
-**Por que recusar números repetidos?** Sequências como `111.111.111-11` passam no cálculo por coincidência matemática, mas não são CPFs reais. Por isso são barradas antes da conta.
-
-**O que a validação não faz:** ela confirma que o número é bem formado, e não que ele pertence a alguém. Essa segunda resposta depende da Receita Federal.
-
-O código completo está em [`CpfValidator.java`](app/src/main/java/com/leonaguillar/userauth/validation/CpfValidator.java), com 7 testes em [`CpfValidatorTest.java`](app/src/test/java/com/leonaguillar/userauth/validation/CpfValidatorTest.java).
+<sub>Diagrama resumido: `ViewModel` e `Validator` representam as classes de cada tela e de cada campo, e os parâmetros foram omitidos.</sub>
 
 ---
 
@@ -245,408 +264,123 @@ Um login demora uma fração de segundo, e ninguém percebe. Para quem tenta adi
 O aplicativo não desfaz o hash. Ele **repete o cálculo** com a senha digitada, usando o mesmo salt e o mesmo custo, e compara os resultados:
 
 ```mermaid
-flowchart TD
-    E(["Senha digitada no login"]) --> R["Repete o BCrypt"]
-    G[("Hash guardado")] --> X["Extrai o salt e o custo"]
-    X --> R
-    R --> N["Novo hash"]
-    N --> C{"É igual ao<br/>hash guardado?"}
+flowchart LR
+    E["Senha digitada"] --> R["BCrypt<br/>mesmo salt e custo"]
+    G[("Hash<br/>guardado")] -- "salt e custo" --> R
+    R --> C{"Hashes<br/>iguais?"}
     G --> C
     C -- "Sim" --> OK["Acesso liberado"]
-    C -- "Não" --> NO["Email ou senha incorretos"]
+    C -- "Não" --> NO["Email ou senha<br/>incorretos"]
 
-    classDef passo fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef decisao fill:#121212,stroke:#8AB4F8,color:#FAF9F6
+    classDef claro fill:#8AB4F8,stroke:#121212,color:#121212
+    classDef escuro fill:#121212,stroke:#8AB4F8,color:#FAF9F6
     classDef ok fill:#A8DAB5,stroke:#121212,color:#121212
     classDef erro fill:#F6AEA9,stroke:#121212,color:#121212
-    class X,R,N passo
-    class E,G,C decisao
+    class E,R claro
+    class G,C escuro
     class OK ok
     class NO erro
 ```
 
 **Um detalhe do algoritmo:** o BCrypt considera no máximo 72 bytes. Para que nenhuma parte de uma senha longa seja ignorada, senhas com 72 bytes ou mais passam antes por SHA-512.
 
-O código está em [`PasswordHasher.java`](app/src/main/java/com/leonaguillar/userauth/security/PasswordHasher.java), com 5 testes em [`PasswordHasherTest.java`](app/src/test/java/com/leonaguillar/userauth/security/PasswordHasherTest.java).
+O código está em [`PasswordHasher.java`](app/src/main/java/com/userauth/app/security/PasswordHasher.java), com 5 testes em [`PasswordHasherTest.java`](app/src/test/java/com/userauth/app/security/PasswordHasherTest.java).
 
 ---
 
-## Arquitetura
+## Como funciona a validação do CPF
 
-O projeto segue o padrão **MVVM** (Model, View, ViewModel). Cada camada tem uma responsabilidade e só conversa com a vizinha:
-
-```mermaid
-flowchart TB
-    subgraph view["View · telas"]
-        A["Activity + XML<br/>mostra dados e recebe toques"]
-    end
-    subgraph viewmodel["ViewModel · decisões"]
-        VM["LoginViewModel<br/>RegisterViewModel<br/>HomeViewModel"]
-        VAL["Validadores<br/>CPF, email e senha"]
-    end
-    subgraph model["Model · dados"]
-        REP["UserRepository<br/>ponto único de acesso"]
-        HASH["PasswordHasher<br/>BCrypt"]
-        DAO["UserDao<br/>Room"]
-        SES["SessionStorage<br/>preferências"]
-    end
-    DB[("user_auth.db<br/>SQLite")]
-
-    A -- "ação do usuário" --> VM
-    VM -. "LiveData" .-> A
-    VM --> VAL
-    VM --> REP
-    REP -. "callback" .-> VM
-    REP --> HASH
-    REP --> DAO
-    REP --> SES
-    DAO --> DB
-
-    classDef claro fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef escuro fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    class A,REP,DAO claro
-    class VM,VAL,HASH,SES,DB escuro
-    style view fill:transparent,stroke:#8AB4F8
-    style viewmodel fill:transparent,stroke:#8AB4F8
-    style model fill:transparent,stroke:#8AB4F8
-```
-
-Na prática, isso traz três ganhos: a regra pode ser testada **sem celular**, girar a tela **não perde** o que estava em andamento, e trocar o banco não exige mexer nas telas.
-
-### Arquitetura de pastas
+Um CPF não é um número qualquer. Ele tem 11 números, mas só os **9 primeiros** identificam a pessoa. Os **2 últimos são dígitos verificadores**: o resultado de uma conta feita com os anteriores. Quem refaz a conta descobre se o número foi digitado errado, sem internet e sem consultar nenhum serviço.
 
 ```mermaid
 flowchart LR
-    ROOT["com.leonaguillar.userauth"] --> DATA["data"]
-    ROOT --> SEC["security"]
-    ROOT --> VALI["validation"]
-    ROOT --> UI["ui"]
+    N["<b>529 982 247</b><br/>9 números de base"] --> D1["<b>2</b><br/>1º dígito verificador"]
+    N --> D2["<b>5</b><br/>2º dígito verificador"]
+    D1 -- "também entra na conta" --> D2
 
-    DATA --> LOCAL["local<br/>banco Room"]
-    DATA --> REPO["repository<br/>acesso aos dados"]
-    DATA --> SESS["session<br/>usuário conectado"]
-    DATA --> SETT["settings<br/>tema salvo"]
-
-    UI --> COMMON["common<br/>código compartilhado"]
-    UI --> WEL["welcome<br/>tela inicial"]
-    UI --> REG["register<br/>cadastro"]
-    UI --> LOG["login<br/>entrada na conta"]
-    UI --> HOM["home<br/>tela principal"]
-    UI --> CFG["settings<br/>configurações"]
-
-    classDef raiz fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    classDef camada fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef folha fill:#FAF9F6,stroke:#8AB4F8,color:#121212
-    class ROOT raiz
-    class DATA,SEC,VALI,UI camada
-    class LOCAL,REPO,SESS,SETT,COMMON,WEL,REG,LOG,HOM,CFG folha
+    classDef base fill:#8AB4F8,stroke:#121212,color:#121212
+    classDef digito fill:#121212,stroke:#8AB4F8,color:#FAF9F6
+    class N base
+    class D1,D2 digito
 ```
 
-```text
-.
-├── app/
-│   ├── schemas/                  # estrutura de cada versão do banco
-│   └── src/
-│       ├── main/
-│       │   ├── java/com/leonaguillar/userauth/
-│       │   │   ├── data/
-│       │   │   │   ├── local/        # tabela, consultas e migração (Room)
-│       │   │   │   ├── repository/   # regras de cadastro, login e sessão
-│       │   │   │   ├── session/      # lembra quem está conectado
-│       │   │   │   └── settings/     # lembra o tema escolhido
-│       │   │   ├── security/         # hash de senha (BCrypt)
-│       │   │   ├── validation/       # CPF, email e senha
-│       │   │   └── ui/               # uma pasta por tela
-│       │   └── res/                  # layouts, textos, cores e ícones
-│       ├── test/                 # 48 testes unitários
-│       └── androidTest/          # teste de migração, em um Android real
-├── docs/                         # ícone usado neste README
-├── gradle/libs.versions.toml     # versões de todas as dependências
-└── .github/workflows/            # testes automáticos e publicação do APK
-```
-
-### Diagrama de classes: regras e dados
+### O algoritmo
 
 ```mermaid
-%%{init: {'themeVariables': {'primaryColor': '#8AB4F8', 'mainBkg': '#8AB4F8', 'primaryBorderColor': '#121212', 'nodeBorder': '#121212', 'classText': '#121212', 'primaryTextColor': '#121212'}}}%%
-classDiagram
-    direction LR
-
-    class UserRepository {
-        -UserDao userDao
-        -PasswordHasher passwordHasher
-        -SessionStorage sessionStorage
-        +register(cpf, email, password, callback) void
-        +login(email, password, callback) void
-        +isLoggedIn() boolean
-        +getLoggedInUser(callback) void
-        +logout() void
-    }
-    class RepositoryCallback~T~ {
-        <<interface>>
-        +onSuccess(T result) void
-        +onError(Exception exception) void
-    }
-    class RegisterResult {
-        <<enumeration>>
-        SUCCESS
-        EMAIL_ALREADY_USED
-        CPF_ALREADY_USED
-    }
-    class PasswordHasher {
-        -int cost
-        +hash(String password) String
-        +verify(String password, String passwordHash) boolean
-    }
-    class SessionStorage {
-        <<interface>>
-        +getUserId() int
-        +saveUserId(int userId) void
-        +clear() void
-    }
-    class PreferencesSessionStorage {
-        -SharedPreferences preferences
-    }
-    class UserDao {
-        <<interface>>
-        +findByEmail(String email) User
-        +findById(int id) User
-        +existsByEmail(String email) boolean
-        +existsByCpf(String cpf) boolean
-        +insert(User user) long
-    }
-
-    UserRepository --> UserDao : consulta
-    UserRepository --> PasswordHasher : protege a senha
-    UserRepository --> SessionStorage : guarda a sessão
-    UserRepository ..> RepositoryCallback : responde por
-    UserRepository ..> RegisterResult : devolve
-    PreferencesSessionStorage ..|> SessionStorage
-```
-
-### Diagrama de classes: telas e ViewModels
-
-```mermaid
-%%{init: {'themeVariables': {'primaryColor': '#8AB4F8', 'mainBkg': '#8AB4F8', 'primaryBorderColor': '#121212', 'nodeBorder': '#121212', 'classText': '#121212', 'primaryTextColor': '#121212'}}}%%
-classDiagram
-    direction TB
-
-    class AuthActivity {
-        <<abstract>>
-        #observe(viewModel, submitButton, fields) void
-        #observeError(field, editText, error, clearError) void
-    }
-    class AuthViewModel {
-        <<abstract>>
-        +isLoading() LiveData
-        +getMessage() LiveData
-        +getEmailError() LiveData
-        +getPasswordError() LiveData
-        #validateEmail(String email) Integer
-    }
-    class LoginActivity
-    class RegisterActivity
-    class HomeActivity
-    class LoginViewModel {
-        +login(String email, String password) void
-    }
-    class RegisterViewModel {
-        +getCpfError() LiveData
-        +register(String cpf, String email, String password) void
-    }
-    class HomeViewModel {
-        +getEmail() LiveData
-        +getMaskedCpf() LiveData
-        +logout() void
-    }
-    class UserRepository
-
-    AuthActivity <|-- LoginActivity
-    AuthActivity <|-- RegisterActivity
-    AuthViewModel <|-- LoginViewModel
-    AuthViewModel <|-- RegisterViewModel
-    LoginActivity --> LoginViewModel
-    RegisterActivity --> RegisterViewModel
-    HomeActivity --> HomeViewModel
-    LoginViewModel --> UserRepository
-    RegisterViewModel --> UserRepository
-    HomeViewModel --> UserRepository
-```
-
----
-
-## Banco de dados
-
-O banco é um SQLite local, acessado pelo **Room**. O Room transforma a classe `User` na tabela `users` e confere as consultas SQL já na compilação.
-
-### Diagrama UML da persistência
-
-```mermaid
-%%{init: {'themeVariables': {'primaryColor': '#8AB4F8', 'mainBkg': '#8AB4F8', 'primaryBorderColor': '#121212', 'nodeBorder': '#121212', 'classText': '#121212', 'primaryTextColor': '#121212'}}}%%
-classDiagram
-    direction LR
-
-    class AppDatabase {
-        <<Database, versão 2>>
-        -AppDatabase instance$
-        +getInstance(Context context)$ AppDatabase
-        +userDao() UserDao
-    }
-    class UserDao {
-        <<Dao>>
-        +findByEmail(String email) User
-        +findById(int id) User
-        +existsByEmail(String email) boolean
-        +existsByCpf(String cpf) boolean
-        +insert(User user) long
-    }
-    class User {
-        <<Entity, tabela users>>
-        +int id
-        +String email
-        +String cpf
-        +String passwordHash
-    }
-    class HashPasswordsMigration {
-        <<Migration, versão 1 para 2>>
-        +migrate(SupportSQLiteDatabase database) void
-    }
-
-    AppDatabase *-- UserDao : fornece
-    AppDatabase "1" o-- "0..*" User : armazena
-    UserDao ..> User : lê e grava
-    AppDatabase ..> HashPasswordsMigration : atualiza com
-```
-
-### Modelo de dados
-
-A tabela `users` fica no banco. A sessão e o tema ficam nas preferências do aplicativo, e a sessão aponta para o usuário conectado.
-
-```mermaid
-erDiagram
-    users ||--o| session : "está conectado em"
-
-    users {
-        INTEGER id PK "gerado automaticamente"
-        TEXT email UK "minúsculas, obrigatório"
-        TEXT cpf UK "11 números, obrigatório"
-        TEXT password_hash "BCrypt, 60 caracteres"
-    }
-    session {
-        int user_id FK "somente o número da conta"
-    }
-    settings {
-        int night_mode "claro, escuro ou igual ao celular"
-    }
-```
-
-Os índices únicos em `email` e `cpf` são a garantia final contra repetição: mesmo que uma regra falhe no código, o banco recusa.
-
-### Migração das senhas antigas
-
-A primeira versão do projeto guardava a senha em texto puro. Corrigir só os cadastros novos deixaria os antigos expostos. A migração converte as contas existentes, sem exigir que ninguém troque a senha:
-
-```mermaid
-flowchart TD
-    V1[("Versão 1<br/>senha em texto puro")] --> N["Cria a tabela nova<br/>com email e CPF únicos"]
-    N --> L["Lê as contas,<br/>começando pela mais nova"]
-    L --> H["Troca cada senha<br/>pelo hash BCrypt"]
-    H --> I{"Email ou CPF<br/>já copiado?"}
-    I -- "Sim" --> J["Ignora a conta repetida"]
-    I -- "Não" --> K["Copia a conta"]
-    J --> D["Apaga a tabela antiga"]
-    K --> D
-    D --> V2[("Versão 2<br/>somente hashes")]
-
-    classDef passo fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef banco fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    class N,L,H,J,K,D passo
-    class V1,V2,I banco
-```
-
----
-
-## Fluxos principais
-
-### Cadastro
-
-```mermaid
-%%{init: {'themeVariables': {'actorBkg': '#8AB4F8', 'actorBorder': '#121212', 'actorTextColor': '#121212', 'noteBkgColor': '#121212', 'noteTextColor': '#FAF9F6', 'noteBorderColor': '#8AB4F8'}}}%%
-sequenceDiagram
-    participant U as Usuário
-    participant T as RegisterActivity
-    participant V as RegisterViewModel
-    participant R as UserRepository
-    participant B as Banco
-
-    U->>T: preenche e toca em Cadastrar
-    T->>V: register(cpf, email, senha)
-    V->>V: valida os três campos
-    alt algum campo inválido
-        V-->>T: erro de cada campo
-        T-->>U: mensagem embaixo do campo
-    else tudo válido
-        V->>R: register(...)
-        Note over R,B: em segundo plano, sem travar a tela
-        R->>B: email ou CPF já existe?
-        alt já existe
-            R-->>V: EMAIL_ALREADY_USED ou CPF_ALREADY_USED
-            V-->>T: erro no campo repetido
-        else dados novos
-            R->>R: calcula o hash da senha
-            R->>B: grava o usuário
-            R->>R: inicia a sessão
-            R-->>V: SUCCESS
-            V-->>T: abre a tela principal
-        end
-    end
-```
-
-### Login
-
-```mermaid
-%%{init: {'themeVariables': {'actorBkg': '#8AB4F8', 'actorBorder': '#121212', 'actorTextColor': '#121212', 'noteBkgColor': '#121212', 'noteTextColor': '#FAF9F6', 'noteBorderColor': '#8AB4F8'}}}%%
-sequenceDiagram
-    participant U as Usuário
-    participant T as LoginActivity
-    participant V as LoginViewModel
-    participant R as UserRepository
-    participant P as PasswordHasher
-
-    U->>T: informa email e senha
-    T->>V: login(email, senha)
-    V->>R: login(...)
-    R->>R: busca a conta pelo email
-    opt a conta existe
-        R->>P: verify(senha, hash guardado)
-        P-->>R: confere ou não confere
-    end
-    alt a senha confere
-        R->>R: inicia a sessão
-        R-->>V: usuário
-        V-->>T: abre a tela principal
-    else senha errada ou conta inexistente
-        R-->>V: nenhum usuário
-        V-->>T: "Email ou senha incorretos."
-    end
-```
-
-### Ciclo da sessão
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Desconectado
-    Desconectado --> Conectado : cadastro ou login
-    Conectado --> Conectado : fechar e abrir o aplicativo
-    Conectado --> Desconectado : sair
-    Conectado --> Desconectado : conta não encontrada
+flowchart LR
+    T{"11 números?"} -- "Sim" --> G{"Todos<br/>iguais?"}
+    G -- "Não" --> P1["1º dígito<br/>pesos 10 a 2"]
+    P1 --> P2["2º dígito<br/>pesos 11 a 2"]
+    P2 --> C{"Conferem?"}
+    C -- "Sim" --> V["CPF válido"]
+    T -- "Não" --> X["CPF inválido"]
+    G -- "Sim" --> X
+    C -- "Não" --> X
 
     classDef claro fill:#8AB4F8,stroke:#121212,color:#121212
     classDef escuro fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    class Conectado claro
-    class Desconectado escuro
+    classDef ok fill:#A8DAB5,stroke:#121212,color:#121212
+    classDef erro fill:#F6AEA9,stroke:#121212,color:#121212
+    class P1,P2 claro
+    class T,G,C escuro
+    class V ok
+    class X erro
 ```
+
+Cada dígito sai da mesma receita:
+
+1. Multiplique cada número pelo seu peso e some tudo.
+2. Divida a soma por 11 e guarde o **resto**.
+3. O dígito é **11 menos o resto**. Se der 10 ou 11, o dígito é **0**.
+
+### Exemplo completo: 529.982.247-25
+
+**Primeiro dígito**, com pesos de 10 a 2:
+
+| Número | 5 | 2 | 9 | 9 | 8 | 2 | 2 | 4 | 7 | Soma |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Peso** | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | |
+| **Resultado** | 50 | 18 | 72 | 63 | 48 | 10 | 8 | 12 | 14 | **295** |
+
+`295 ÷ 11` deixa resto `9`, e `11 − 9 =` **2** ✅
+
+**Segundo dígito**, com pesos de 11 a 2 e já incluindo o 2 que acabou de ser calculado:
+
+| Número | 5 | 2 | 9 | 9 | 8 | 2 | 2 | 4 | 7 | 2 | Soma |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Peso** | 11 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | |
+| **Resultado** | 55 | 20 | 81 | 72 | 56 | 12 | 10 | 16 | 21 | 4 | **347** |
+
+`347 ÷ 11` deixa resto `6`, e `11 − 6 =` **5** ✅
+
+Os dígitos calculados são `2` e `5`, iguais aos do CPF informado. O número é válido.
+
+### No código
+
+Como a receita é a mesma nos dois casos, um único método resolve. Só muda a quantidade de números usada:
+
+```java
+private static int calculateDigit(String cpf, int length) {
+
+    int sum = 0;
+
+    for (int i = 0; i < length; i++) {
+        int number = Character.getNumericValue(cpf.charAt(i));
+        sum += number * (length + 1 - i);
+    }
+
+    int digit = 11 - (sum % 11);
+
+    // Resultado 10 ou 11 vira 0
+    return digit > 9 ? 0 : digit;
+}
+```
+
+**Por que recusar números repetidos?** Sequências como `111.111.111-11` passam no cálculo por coincidência matemática, mas não são CPFs reais. Por isso são barradas antes da conta.
+
+**O que a validação não faz:** ela confirma que o número é bem formado, e não que ele pertence a alguém. Essa segunda resposta depende da Receita Federal.
+
+O código completo está em [`CpfValidator.java`](app/src/main/java/com/userauth/app/validation/CpfValidator.java), com 7 testes em [`CpfValidatorTest.java`](app/src/test/java/com/userauth/app/validation/CpfValidatorTest.java).
 
 ---
 
@@ -660,7 +394,7 @@ stateDiagram-v2
 | Banco de dados | Room 2.8 sobre SQLite |
 | Segurança | BCrypt ([`at.favre.lib:bcrypt`](https://github.com/patrickfav/bcrypt)) |
 | Testes | JUnit 4 · AndroidX Test · Room Testing |
-| Compilação | Gradle 8.13 com catálogo de versões · GitHub Actions |
+| Compilação | Gradle 8.13 com catálogo de versões |
 | Compatibilidade | Android 7.0 (API 24) até Android 16 (API 36) |
 
 ---
@@ -685,26 +419,6 @@ stateDiagram-v2
 | Migração do banco | 1 | senhas convertidas e contas preservadas |
 
 Os testes unitários trocam o banco e as preferências por versões falsas em memória. Por isso rodam em segundos, sem emulador.
-
-### Automação
-
-Cada envio ao GitHub passa pelos testes. Quando uma versão é marcada com uma tag, o APK é compilado e publicado automaticamente:
-
-```mermaid
-flowchart LR
-    P(["Envio ao GitHub"]) --> U["Testes unitários"]
-    P --> M["Teste de migração<br/>em um emulador"]
-    U --> B["Compila o APK"]
-    M --> T
-    B --> T{"É uma tag<br/>de versão?"}
-    T -- "Sim" --> R["Publica o APK<br/>em Releases"]
-    T -- "Não" --> F(["Fim"])
-
-    classDef passo fill:#8AB4F8,stroke:#121212,color:#121212
-    classDef decisao fill:#121212,stroke:#8AB4F8,color:#FAF9F6
-    class U,M,B,R passo
-    class P,T,F decisao
-```
 
 ---
 
@@ -738,14 +452,6 @@ Nenhuma chave, senha ou arquivo de configuração é necessário.
 | **Regra de senha só no cadastro** | Contas criadas com a regra antiga continuam entrando. | Senhas antigas podem ser mais fracas. |
 | **Backup desativado** | Os dados pessoais não saem do aparelho. | Trocar de celular exige criar a conta de novo. |
 
-### Limites conhecidos e próximos passos
-
-Este é um projeto de estudo, com todos os dados no próprio aparelho. Em um produto real, os próximos passos seriam:
-
-- autenticação em um servidor, com recuperação de senha por email;
-- limite de tentativas de login;
-- criptografia do CPF no banco, que hoje depende da proteção da área privada do aplicativo.
-
 ---
 
 ## Problemas comuns
@@ -763,7 +469,5 @@ Este é um projeto de estudo, com todos os dados no próprio aparelho. Em um pro
 ## Autor
 
 **Leon Aguillar** · [github.com/leon-aguillar](https://github.com/leon-aguillar)
-
-Estudante de Análise e Desenvolvimento de Sistemas na USCS, com foco em desenvolvimento FullStack.
 
 Repositório: https://github.com/leon-aguillar/User_authentication
