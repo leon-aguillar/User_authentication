@@ -6,15 +6,12 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.leonaguillar.userauth.data.local.FakeUserDao;
 import com.leonaguillar.userauth.data.local.User;
-import com.leonaguillar.userauth.data.local.UserDao;
 import com.leonaguillar.userauth.security.PasswordHasher;
 
 import org.junit.Before;
 import org.junit.Test;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class UserRepositoryTest {
 
@@ -94,45 +91,6 @@ public class UserRepositoryTest {
         repository.login(email, password, callback);
         assertTrue(callback.succeeded);
         return callback;
-    }
-
-    private static class FakeUserDao implements UserDao {
-
-        final List<User> users = new ArrayList<>();
-        RuntimeException failure;
-
-        @Override
-        public User findByEmail(String email) {
-            for (User user : users) {
-                if (user.email.equals(email)) {
-                    return user;
-                }
-            }
-            return null;
-        }
-
-        @Override
-        public boolean existsByEmail(String email) {
-            return findByEmail(email) != null;
-        }
-
-        @Override
-        public boolean existsByCpf(String cpf) {
-            for (User user : users) {
-                if (user.cpf.equals(cpf)) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        @Override
-        public void insert(User user) {
-            if (failure != null) {
-                throw failure;
-            }
-            users.add(user);
-        }
     }
 
     private static class FakeCallback<T> implements RepositoryCallback<T> {

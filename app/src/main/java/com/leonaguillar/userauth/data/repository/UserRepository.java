@@ -24,8 +24,8 @@ public class UserRepository {
     private final Executor databaseExecutor;
     private final Executor mainExecutor;
 
-    UserRepository(UserDao userDao, PasswordHasher passwordHasher,
-                   Executor databaseExecutor, Executor mainExecutor) {
+    public UserRepository(UserDao userDao, PasswordHasher passwordHasher,
+                          Executor databaseExecutor, Executor mainExecutor) {
         this.userDao = userDao;
         this.passwordHasher = passwordHasher;
         this.databaseExecutor = databaseExecutor;

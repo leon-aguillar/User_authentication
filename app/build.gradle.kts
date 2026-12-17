@@ -23,6 +23,15 @@ android {
         }
     }
 
+    buildFeatures {
+        viewBinding = true
+    }
+
+    testOptions {
+        // Nos testes unitários, classes do Android como Log não fazem nada
+        unitTests.isReturnDefaultValues = true
+    }
+
     sourceSets {
         // O teste de migração lê a estrutura das versões antigas do banco
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
@@ -51,6 +60,10 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.constraintlayout)
 
+    // Estado das telas
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.lifecycle.livedata)
+
     // Banco de dados
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
@@ -60,6 +73,7 @@ dependencies {
 
     // Testes
     testImplementation(libs.junit)
+    testImplementation(libs.arch.core.testing)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.room.testing)

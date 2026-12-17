@@ -1,0 +1,101 @@
+package com.leonaguillar.userauth.ui.login;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+
+import com.leonaguillar.userauth.R;
+import com.leonaguillar.userauth.data.local.FakeUserDao;
+import com.leonaguillar.userauth.data.local.User;
+import com.leonaguillar.userauth.data.repository.UserRepository;
+import com.leonaguillar.userauth.security.PasswordHasher;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class LoginViewModelTest {
+
+    private static final String EMAIL = "leon@gmail.com";
+    private static final String PASSWORD = "abcd1234";
+
+    @Rule
+    public InstantTaskExecutorRule instantTaskExecutorRule = new InstantTaskExecutorRule();
+
+    private final List<Runnable> pendingTasks = new ArrayList<>();
+    private LoginViewModel viewModel;
+
+    @Before
+    public void setUp() {
+        PasswordHasher passwordHasher = new PasswordHasher(4);
+        FakeUserDao userDao = new FakeUserDao();
+        userDao.insert(new User(EMAIL, "52998224725", passwordHasher.hash(PASSWORD)));
+
+        // As tarefas do banco esperam até runPendingTasks, como se fossem demoradas
+        viewModel = new LoginViewModel(new UserRepository(
+                userDao, passwordHasher, pendingTasks::add, Runnable::run));
+    }
+
+    @Test
+    public void opensHomeWhenCredentialsMatch() {
+        viewModel.login(" " + EMAIL + " ", PASSWORD);
+        runPendingTasks();
+
+        assertMessage(R.string.login_success);
+        assertNotNull(viewModel.getOpenHome().getValue());
+    }
+
+    @Test
+    public void showsErrorWhenPasswordIsWrong() {
+        viewModel.login(EMAIL, "errada123");
+        runPendingTasks();
+
+        assertMessage(R.string.login_wrong_credentials);
+        assertNull(viewModel.getOpenHome().getValue());
+        assertFalse(viewModel.isLoading().getValue());
+    }
+
+    @Test
+    public void doesNotAccessDatabaseWhenDataIsInvalid() {
+        viewModel.login("leon", PASSWORD);
+
+        assertMessage(R.string.login_invalid_data);
+        assertTrue(pendingTasks.isEmpty());
+    }
+
+    @Test
+    public void staysLoadingUntilDatabaseAnswers() {
+        viewModel.login(EMAIL, "errada123");
+        assertTrue(viewModel.isLoading().getValue());
+
+        runPendingTasks();
+        assertFalse(viewModel.isLoading().getValue());
+    }
+
+    @Test
+    public void messageIsDeliveredOnlyOnce() {
+        viewModel.login("leon", PASSWORD);
+
+        assertNotNull(viewModel.getMessage().getValue().consume());
+        assertNull(viewModel.getMessage().getValue().consume());
+    }
+
+    private void runPendingTasks() {
+        for (Runnable task : pendingTasks) {
+            task.run();
+        }
+        pendingTasks.clear();
+    }
+
+    private void assertMessage(int expected) {
+        assertEquals(Integer.valueOf(expected), viewModel.getMessage().getValue().consume());
+    }
+
+}
