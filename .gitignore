@@ -1,10 +1,32 @@
+# Gradle
+.gradle/
+build/
+
+# Android Studio
+.idea/
 *.iml
-.gradle
-/local.properties
-/.idea/
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Configuração local (caminho do SDK)
 local.properties
+
+# Aplicativo gerado
+*.apk
+*.aab
+
+# Chaves de assinatura e senhas
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# Logs e memória
+*.log
+*.hprof
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

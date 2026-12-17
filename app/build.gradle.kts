@@ -33,18 +33,22 @@ android {
 
 dependencies {
 
+    // Interface
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
+
+    // Banco de dados
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
+
+    // Hash de senha
+    implementation(libs.bcrypt)
+
+    // Testes
     testImplementation(libs.junit)
+    testImplementation(libs.room.testing)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
-
-
-    // Room
-    val room_version = "2.8.4"
-    implementation("androidx.room:room-runtime:$room_version")
-    annotationProcessor("androidx.room:room-compiler:$room_version")
-    testImplementation("androidx.room:room-testing:$room_version")
 }

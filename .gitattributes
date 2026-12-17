@@ -1,0 +1,7 @@
+# Fim de linha igual em qualquer sistema
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+
+*.jar binary
+*.webp binary
