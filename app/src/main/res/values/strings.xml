@@ -41,5 +41,15 @@
     <!-- Tela principal -->
     <string name="home_title">Boas-vindas!</string>
     <string name="home_description">Você entrou na sua conta.</string>
-    <string name="home_logout">Sair</string>
+
+    <!-- Menu lateral -->
+    <string name="menu_open">Abrir menu</string>
+    <string name="menu_signed_in_as">Conectado como</string>
+    <string name="menu_logout">Sair</string>
+
+    <!-- Configurações -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_back">Voltar</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_dark_theme">Tema escuro</string>
 </resources>

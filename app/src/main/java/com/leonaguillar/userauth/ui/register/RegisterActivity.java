@@ -42,5 +42,4 @@ public class RegisterActivity extends AuthActivity {
 
     }
 
-    // TODO: salvar um email e uma senha padrão
 }
