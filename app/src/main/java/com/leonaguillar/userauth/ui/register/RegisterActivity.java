@@ -28,7 +28,14 @@ public class RegisterActivity extends AuthActivity {
         RegisterViewModel viewModel = new ViewModelProvider(this,
                 new AuthViewModelFactory(UserRepository.getInstance(this))).get(RegisterViewModel.class);
 
-        observe(viewModel, binding.buttonRegister);
+        observeError(binding.inputCpf, binding.editCpf,
+                viewModel.getCpfError(), () -> viewModel.setCpfError(null));
+        observeError(binding.inputEmail, binding.editEmail,
+                viewModel.getEmailError(), () -> viewModel.setEmailError(null));
+        observeError(binding.inputPassword, binding.editPassword,
+                viewModel.getPasswordError(), () -> viewModel.setPasswordError(null));
+        observe(viewModel, binding.buttonRegister,
+                binding.inputCpf, binding.inputEmail, binding.inputPassword);
 
         binding.buttonRegister.setOnClickListener(view -> viewModel.register(
                 String.valueOf(binding.editCpf.getText()),

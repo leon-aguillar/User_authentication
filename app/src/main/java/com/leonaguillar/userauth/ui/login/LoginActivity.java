@@ -26,7 +26,11 @@ public class LoginActivity extends AuthActivity {
         LoginViewModel viewModel = new ViewModelProvider(this,
                 new AuthViewModelFactory(UserRepository.getInstance(this))).get(LoginViewModel.class);
 
-        observe(viewModel, binding.buttonLogin);
+        observeError(binding.inputEmail, binding.editEmail,
+                viewModel.getEmailError(), () -> viewModel.setEmailError(null));
+        observeError(binding.inputPassword, binding.editPassword,
+                viewModel.getPasswordError(), () -> viewModel.setPasswordError(null));
+        observe(viewModel, binding.buttonLogin, binding.inputEmail, binding.inputPassword);
 
         binding.buttonLogin.setOnClickListener(view -> viewModel.login(
                 String.valueOf(binding.editEmail.getText()),

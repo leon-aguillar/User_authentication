@@ -12,7 +12,6 @@
     <string name="register_description">Informe seus dados pessoais</string>
     <string name="register_button">Cadastrar</string>
     <string name="register_success">Cadastro realizado com sucesso!</string>
-    <string name="register_invalid_data">CPF, email ou senha inválidos. Verifique os dados informados.</string>
     <string name="register_email_already_used">Este email já está cadastrado.</string>
     <string name="register_cpf_already_used">Este CPF já está cadastrado.</string>
     <string name="dark_theme">Tema escuro</string>
@@ -22,7 +21,6 @@
     <string name="login_description">Informe seu email e sua senha</string>
     <string name="login_button">Entrar</string>
     <string name="login_success">Login realizado com sucesso!</string>
-    <string name="login_invalid_data">Email ou senha inválidos. Verifique os dados informados.</string>
     <string name="login_wrong_credentials">Email ou senha incorretos.</string>
 
     <!-- Campos -->
@@ -33,6 +31,12 @@
     <string name="field_password_helper">Mínimo de 8 caracteres, com letras e números</string>
 
     <!-- Erros -->
+    <string name="error_cpf_required">Informe seu CPF.</string>
+    <string name="error_cpf_invalid">CPF inválido. Confira os 11 números.</string>
+    <string name="error_email_required">Informe seu email.</string>
+    <string name="error_email_invalid">Email inválido. Exemplo: nome@email.com</string>
+    <string name="error_password_required">Informe sua senha.</string>
+    <string name="error_password_invalid">Use no mínimo 8 caracteres, com letras e números.</string>
     <string name="error_unexpected">Não foi possível concluir. Tente novamente.</string>
 
     <!-- Tela principal -->

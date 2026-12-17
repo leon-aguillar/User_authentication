@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
+import androidx.lifecycle.LiveData;
 
 import com.leonaguillar.userauth.R;
 import com.leonaguillar.userauth.data.local.FakeUserDao;
@@ -57,17 +58,29 @@ public class LoginViewModelTest {
         viewModel.login(EMAIL, "errada123");
         runPendingTasks();
 
-        assertMessage(R.string.login_wrong_credentials);
+        assertError(R.string.login_wrong_credentials, viewModel.getPasswordError());
         assertNull(viewModel.getOpenHome().getValue());
         assertFalse(viewModel.isLoading().getValue());
     }
 
     @Test
     public void doesNotAccessDatabaseWhenDataIsInvalid() {
-        viewModel.login("leon", PASSWORD);
+        viewModel.login("leon", "");
 
-        assertMessage(R.string.login_invalid_data);
+        assertError(R.string.error_email_invalid, viewModel.getEmailError());
+        assertError(R.string.error_password_required, viewModel.getPasswordError());
         assertTrue(pendingTasks.isEmpty());
+    }
+
+    @Test
+    public void clearsPreviousErrorsWhenDataIsFixed() {
+        viewModel.login("", "");
+        assertError(R.string.error_email_required, viewModel.getEmailError());
+
+        viewModel.login(EMAIL, PASSWORD);
+
+        assertError(null, viewModel.getEmailError());
+        assertError(null, viewModel.getPasswordError());
     }
 
     @Test
@@ -81,7 +94,8 @@ public class LoginViewModelTest {
 
     @Test
     public void messageIsDeliveredOnlyOnce() {
-        viewModel.login("leon", PASSWORD);
+        viewModel.login(EMAIL, PASSWORD);
+        runPendingTasks();
 
         assertNotNull(viewModel.getMessage().getValue().consume());
         assertNull(viewModel.getMessage().getValue().consume());
@@ -96,6 +110,10 @@ public class LoginViewModelTest {
 
     private void assertMessage(int expected) {
         assertEquals(Integer.valueOf(expected), viewModel.getMessage().getValue().consume());
+    }
+
+    private static void assertError(Integer expected, LiveData<Integer> error) {
+        assertEquals(expected, error.getValue());
     }
 
 }

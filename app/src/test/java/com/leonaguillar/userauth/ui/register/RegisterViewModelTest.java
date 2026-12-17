@@ -46,18 +46,28 @@ public class RegisterViewModelTest {
     }
 
     @Test
-    public void doesNotSaveInvalidData() {
+    public void showsErrorOnlyInInvalidField() {
         viewModel.register("11111111111", EMAIL, PASSWORD);
-        assertMessage(R.string.register_invalid_data);
+        assertErrors(R.string.error_cpf_invalid, null, null);
 
         viewModel.register(CPF, "leon", PASSWORD);
-        assertMessage(R.string.register_invalid_data);
+        assertErrors(null, R.string.error_email_invalid, null);
 
         viewModel.register(CPF, EMAIL, "123456");
-        assertMessage(R.string.register_invalid_data);
+        assertErrors(null, null, R.string.error_password_invalid);
 
         assertTrue(userDao.users.isEmpty());
         assertNull(viewModel.getOpenHome().getValue());
+    }
+
+    @Test
+    public void showsErrorInAllEmptyFields() {
+        viewModel.register("", " ", "");
+
+        assertErrors(R.string.error_cpf_required,
+                R.string.error_email_required,
+                R.string.error_password_required);
+        assertNotNull(viewModel.getFocusError().getValue().consume());
     }
 
     @Test
@@ -65,10 +75,10 @@ public class RegisterViewModelTest {
         viewModel.register(CPF, EMAIL, PASSWORD);
 
         viewModel.register("11144477735", EMAIL, PASSWORD);
-        assertMessage(R.string.register_email_already_used);
+        assertErrors(null, R.string.register_email_already_used, null);
 
         viewModel.register(CPF, "outro@gmail.com", PASSWORD);
-        assertMessage(R.string.register_cpf_already_used);
+        assertErrors(R.string.register_cpf_already_used, null, null);
     }
 
     @Test
@@ -83,6 +93,12 @@ public class RegisterViewModelTest {
 
     private void assertMessage(int expected) {
         assertEquals(Integer.valueOf(expected), viewModel.getMessage().getValue().consume());
+    }
+
+    private void assertErrors(Integer cpf, Integer email, Integer password) {
+        assertEquals(cpf, viewModel.getCpfError().getValue());
+        assertEquals(email, viewModel.getEmailError().getValue());
+        assertEquals(password, viewModel.getPasswordError().getValue());
     }
 
 }

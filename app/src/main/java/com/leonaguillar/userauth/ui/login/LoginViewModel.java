@@ -5,7 +5,6 @@ import com.leonaguillar.userauth.data.local.User;
 import com.leonaguillar.userauth.data.repository.RepositoryCallback;
 import com.leonaguillar.userauth.data.repository.UserRepository;
 import com.leonaguillar.userauth.ui.common.AuthViewModel;
-import com.leonaguillar.userauth.validation.EmailValidator;
 
 public class LoginViewModel extends AuthViewModel {
 
@@ -20,8 +19,14 @@ public class LoginViewModel extends AuthViewModel {
         String email = typedEmail.trim();
 
         // A regra de tamanho da senha vale só no cadastro
-        if (!EmailValidator.isValid(email) || password.isEmpty()) {
-            finishWithError(R.string.login_invalid_data);
+        Integer emailError = validateEmail(email);
+        Integer passwordError = password.isEmpty() ? R.string.error_password_required : null;
+
+        setEmailError(emailError);
+        setPasswordError(passwordError);
+
+        if (emailError != null || passwordError != null) {
+            finishWithFieldError();
             return;
         }
 
@@ -31,7 +36,9 @@ public class LoginViewModel extends AuthViewModel {
             @Override
             public void onSuccess(User user) {
                 if (user == null) {
-                    finishWithError(R.string.login_wrong_credentials);
+                    // Não diz qual dos dois está errado para não revelar os emails cadastrados
+                    setPasswordError(R.string.login_wrong_credentials);
+                    finishWithFieldError();
                 } else {
                     finishWithSuccess(R.string.login_success);
                 }
